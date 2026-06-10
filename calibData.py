@@ -1,163 +1,97 @@
-# ============================================================
-# REAL IBM QUANTUM CALIBRATION DATASET EXPORTER
-# Loops through ALL available real backends dynamically.
-# Builds CSV for ML (L2) + Hidden State Modeling (L3)
-# Values are loaded from .env — edit that file, not this one.
-# ============================================================
-
 import os
 import pandas as pd
-from datetime import datetime
-from dotenv import load_dotenv
-from qiskit_ibm_runtime import QiskitRuntimeService
+from qiskit import QuantumCircuit, transpile
+from qiskit_ibm_runtime import QiskitRuntimeService, Sampler
 
-# ------------------------------------------------------------
-# Load credentials from .env
-# ------------------------------------------------------------
-load_dotenv()
-
-TOKEN    = os.getenv("IBM_TOKEN")
-CHANNEL  = os.getenv("IBM_CHANNEL", "ibm_quantum_platform")
-INSTANCE = os.getenv("IBM_INSTANCE") or None   # None if blank
-
-# ------------------------------------------------------------
+# --------------------------------------------------
 # Connect to IBM Quantum
-# ------------------------------------------------------------
-print("Connecting to IBM Quantum...")
-try:
-    kwargs = {"channel": CHANNEL}
-    if TOKEN:
-        kwargs["token"] = TOKEN
-    if INSTANCE:
-        kwargs["instance"] = INSTANCE
-    service = QiskitRuntimeService(**kwargs)
-    print("Connected successfully.")
-except Exception as e:
-    print(f"ERROR: Could not connect to IBM Quantum: {e}")
-    print()
-    print("Possible fixes:")
-    print("  1. Run authenticate.py first, then remove IBM_TOKEN from .env to use saved credentials.")
-    print("  2. Set IBM_INSTANCE in .env to your CRN from https://quantum.ibm.com/account -> 'Your instances'")
-    print("     CRN format: crn:v1:bluemix:public:quantum-computing:us-east:a/<id>:<id>::")
-    raise SystemExit(1)
+# --------------------------------------------------
+service = QiskitRuntimeService()
+backend = service.backend("ibm_kingston")
 
-# ------------------------------------------------------------
-# Retrieve ALL available backends (dynamically — no fixed name)
-# ------------------------------------------------------------
-print("\nRetrieving available backends...")
-try:
-    backends = service.backends()
-    print(f"Found {len(backends)} backend(s) total.")
-except Exception as e:
-    print(f"ERROR fetching backends: {e}")
-    backends = []
+print("Using backend:", backend.name)
 
+props = backend.properties()
+
+# --------------------------------------------------
+# Build Bell circuit
+# --------------------------------------------------
+qc = QuantumCircuit(2)
+qc.h(0)
+qc.cx(0, 1)
+qc.measure_all()
+
+qc_t = transpile(qc, backend=backend, optimization_level=1)
+
+sampler = Sampler(mode=backend)
+job = sampler.run([qc_t], shots=4000)
+
+print("Job ID:", job.job_id())
+
+result = job.result()
+
+bit_array = result[0].data.meas
+counts = bit_array.get_counts()
+
+total = sum(counts.values())
+fidelity = (counts.get("00", 0) + counts.get("11", 0)) / total
+
+print("Bell fidelity:", fidelity)
+
+# --------------------------------------------------
+# Build calibration + experiment dataset
+# --------------------------------------------------
 rows = []
 
-# ------------------------------------------------------------
-# Loop through EVERY backend and extract calibration data
-# ------------------------------------------------------------
-for backend in backends:
-    name = getattr(backend, "name", str(backend))
+num_qubits = min(backend.num_qubits, len(props.qubits))
 
-    # Skip simulator backends — they have no real physical properties
-    if getattr(backend, "simulator", False):
-        print(f"  [SKIP] {name} (simulator)")
-        continue
+for qubit in range(num_qubits):
 
-    print(f"\n  [PROCESSING] {name} ({getattr(backend, 'num_qubits', '?')} qubits)...")
-
-    # ---- Strategy 1: legacy BackendProperties (T1, T2, gate errors) --------
-    props = None
     try:
-        props = backend.properties(refresh=True)
-    except Exception as e:
-        print(f"    properties() unavailable: {e}")
+        t1 = props.t1(qubit)
+    except:
+        t1 = None
 
-    if props is None:
-        print(f"    No BackendProperties for {name} — will use qubit_properties fallback.")
+    try:
+        t2 = props.t2(qubit)
+    except:
+        t2 = None
 
-    num_qubits = getattr(backend, "num_qubits", 0)
-    if num_qubits == 0:
-        print(f"    Could not determine qubit count — skipping {name}.")
-        continue
+    try:
+        readout_error = props.readout_error(qubit)
+    except:
+        readout_error = None
 
-    # Resolve timestamp
-    timestamp = None
-    if props and getattr(props, "last_update_date", None):
-        try:
-            timestamp = props.last_update_date.isoformat()
-        except Exception:
-            timestamp = str(props.last_update_date)
-    if timestamp is None:
-        timestamp = datetime.utcnow().isoformat() + "Z"
+    try:
+        x_gate_error = props.gate_error("x", qubit)
+    except:
+        x_gate_error = None
 
-    for qubit in range(num_qubits):
+    rows.append({
+        "backend": backend.name,
+        "timestamp": props.last_update_date.isoformat()
+        if props.last_update_date else None,
+        "qubit": qubit,
+        "T1": t1,
+        "T2": t2,
+        "readout_error": readout_error,
+        "x_gate_error": x_gate_error,
+        "bell_fidelity": fidelity
+    })
 
-        # ---- T1, T2 from BackendProperties (most accurate) -----------------
-        t1, t2 = None, None
-        readout_err = None
-        x_err = None
+df = pd.DataFrame(rows)
 
-        if props:
-            try:
-                t1 = props.t1(qubit)
-            except Exception:
-                pass
-            try:
-                t2 = props.t2(qubit)
-            except Exception:
-                pass
-            try:
-                readout_err = props.readout_error(qubit)
-            except Exception:
-                pass
-            try:
-                x_err = props.gate_error("x", qubit)
-            except Exception:
-                pass
+# --------------------------------------------------
+# Save / append dataset
+# --------------------------------------------------
+output_file = "quantum_research_dataset.csv"
 
-        # ---- Strategy 2: qubit_properties (T1, T2, frequency) fallback -----
-        if t1 is None or t2 is None:
-            try:
-                qp = backend.qubit_properties(qubit)
-                if qp:
-                    if t1 is None:
-                        t1 = getattr(qp, "t1", None)
-                    if t2 is None:
-                        t2 = getattr(qp, "t2", None)
-            except Exception:
-                pass
-
-        rows.append({
-            "backend":       name,
-            "timestamp":     timestamp,
-            "qubit":         qubit,
-            "T1":            t1,
-            "T2":            t2,
-            "readout_error": readout_err,
-            "x_gate_error":  x_err,
-        })
-
-    fetched = sum(1 for r in rows if r["backend"] == name)
-    print(f"    Collected {fetched} qubit rows from {name}.")
-
-# ------------------------------------------------------------
-# Build dataset and save
-# ------------------------------------------------------------
-print()
-if rows:
-    df = pd.DataFrame(rows)
-    output_file = "real_ibm_quantum_calibration_dataset.csv"
-    df.to_csv(output_file, index=False)
-    print("Dataset created successfully!")
-    print(f"  Saved to : {output_file}")
-    print(f"  Rows     : {len(df)}")
-    print(f"  Backends : {df['backend'].nunique()}")
-    print(f"  Qubits   : {df['qubit'].nunique()} unique qubit indices")
-    print()
-    print(df.head(10).to_string(index=False))
+if os.path.exists(output_file):
+    df.to_csv(output_file, mode="a", header=False, index=False)
+    print("Appended to dataset.")
 else:
-    print("No calibration data was retrieved.")
-    print("Check your .env values and network connection.")
-    print("Visit https://quantum.ibm.com/account to get your CRN instance.")
+    df.to_csv(output_file, index=False)
+    print("Created dataset.")
+
+print("Saved:", output_file)
+print("Rows added:", len(df))
