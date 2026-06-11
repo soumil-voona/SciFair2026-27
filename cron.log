@@ -30,3 +30,21 @@ Omit --global to set the identity only in this repository.
 
 fatal: unable to auto-detect email address (got 'pi@pi.(none)')
 Everything up-to-date
+
+Using backend: ibm_marrakesh
+Job ID: d8l7iab2d42s73cb2mlg
+Bell fidelity: 0.9715
+
+Using backend: ibm_kingston
+Job ID: d8l7mjr2d42s73cb2rmg
+Bell fidelity: 0.94625
+Skipping backend ibm_kingston due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d8l8irr2d42s73cb3ttg
+Bell fidelity: 0.8725
+Skipping backend ibm_fez due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: quantum_research_dataset.csv
+Rows added: 374
