@@ -320,3 +320,25 @@ Skipping backend ibm_fez due to error: "Couldn't find the property 'T2' for qubi
 Appended to dataset.
 Saved: quantum_research_dataset.csv
 Rows added: 374
+[main 0ee0e1e] Calib Data Update 2026-06-14 04:00S
+ 2 files changed, 396 insertions(+)
+To https://github.com/soumil-voona/SciFair2026-27.git
+   7eaf4bb..0ee0e1e  main -> main
+
+Using backend: ibm_marrakesh
+Job ID: d8nabpb2d42s73cdjtmg
+Bell fidelity: 0.97475
+
+Using backend: ibm_kingston
+Job ID: d8nabt3qv2lc7388k1u0
+Bell fidelity: 0.968
+Skipping backend ibm_kingston due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d8nabvbnn5bs738ubihg
+Bell fidelity: 0.9525
+Skipping backend ibm_fez due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: quantum_research_dataset.csv
+Rows added: 374
