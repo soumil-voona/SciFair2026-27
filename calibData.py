@@ -52,18 +52,21 @@ for name in backend_names:
         num_qubits = min(backend.num_qubits, len(props.qubits))
 
         for qubit in range(num_qubits):
-            rows = {
-                "backend": backend.name,
-                "timestamp": props.last_update_date.isoformat()
-                if props.last_update_date else None,
-                "qubit": qubit,
-                "T1": props.t1(qubit) if hasattr(props, "t1") else None,
-                "T2": props.t2(qubit) if hasattr(props, "t2") else None,
-                "readout_error": props.readout_error(qubit) if hasattr(props, "readout_error") else None,
-                "x_gate_error": props.gate_error("x", qubit) if hasattr(props, "gate_error") else None,
-                "bell_fidelity": fidelity
-            }
-            all_rows.append(rows)
+            try:
+                rows = {
+                    "backend": backend.name,
+                    "timestamp": props.last_update_date.isoformat()
+                    if props.last_update_date else None,
+                    "qubit": qubit,
+                    "T1": props.t1(qubit) if hasattr(props, "t1") else None,
+                    "T2": props.t2(qubit) if hasattr(props, "t2") else None,
+                    "readout_error": props.readout_error(qubit) if hasattr(props, "readout_error") else None,
+                    "x_gate_error": props.gate_error("x", qubit) if hasattr(props, "gate_error") else None,
+                    "bell_fidelity": fidelity
+                }
+                all_rows.append(rows)
+            except Exception as e:
+                print(f"  Warning: Skipping qubit {qubit} data due to error: {e}")
 
     except Exception as e:
         print(f"Skipping backend {name} due to error:", e)
