@@ -768,3 +768,49 @@ Bell fidelity: 0.94425
 Appended to dataset.
 Saved: quantum_research_dataset.csv
 Rows added: 466
+[main ced2e46] Calib Data Update 2026-06-19 17:44S
+ 2 files changed, 488 insertions(+)
+To https://github.com/soumil-voona/SciFair2026-27.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'https://github.com/soumil-voona/SciFair2026-27.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+Using backend: ibm_marrakesh
+Job ID: d8r5da6gbcrc73f45gsg
+Bell fidelity: 0.9735
+
+Using backend: ibm_kingston
+Job ID: d8r9ra6gbcrc73f4a7gg
+Bell fidelity: 0.97225
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d8r9rcq01fac73d42o70
+Bell fidelity: 0.945
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: quantum_research_dataset.csv
+Rows added: 466
+
+Using backend: ibm_marrakesh
+Job ID: d8r8tqeab0ds73drcufg
+Bell fidelity: 0.981
+
+Using backend: ibm_kingston
+Job ID: d8r9ramkodhs73845q90
+Bell fidelity: 0.971
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d8r9rd201fac73d42o80
+Bell fidelity: 0.94875
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: quantum_research_dataset.csv
+Rows added: 466
