@@ -855,3 +855,31 @@ Bell fidelity: 0.95425
 Appended to dataset.
 Saved: quantum_research_dataset.csv
 Rows added: 466
+[main 410dee1] Calib Data Update 2026-06-20 12:00S
+ 2 files changed, 507 insertions(+)
+To https://github.com/soumil-voona/SciFair2026-27.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'https://github.com/soumil-voona/SciFair2026-27.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+
+Using backend: ibm_marrakesh
+Job ID: d8rfuqmkodhs7384crt0
+Bell fidelity: 0.96425
+
+Using backend: ibm_kingston
+Job ID: d8rfusugbcrc73f4h200
+Bell fidelity: 0.95575
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d8rfv2eab0ds73drl2ag
+Bell fidelity: 0.95225
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: quantum_research_dataset.csv
+Rows added: 466
