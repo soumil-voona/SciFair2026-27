@@ -1141,3 +1141,28 @@ Bell fidelity: 0.95275
 Appended to dataset.
 Saved: quantum_research_dataset.csv
 Rows added: 466
+[main a81665a] Calib Data Update 2026-06-22 08:00:54
+ 2 files changed, 494 insertions(+)
+To https://github.com/soumil-voona/SciFair2026-27.git
+   5732cec..a81665a  main -> main
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d8smkadbh0os73eofh80
+Bell fidelity: 0.98275
+
+Using backend: ibm_kingston
+Job ID: d8smsrkbp3hs7383dkrg
+Bell fidelity: 0.97475
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d8snhitposuc738nk5hg
+Bell fidelity: 0.95125
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: quantum_research_dataset.csv
+Rows added: 466
