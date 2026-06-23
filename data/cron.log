@@ -1243,3 +1243,30 @@ Bell fidelity: 0.95575
 Appended to dataset.
 Saved: quantum_research_dataset.csv
 Rows added: 466
+[main 466299e] Calib Data Update 2026-06-23 00:58:38
+ 2 files changed, 493 insertions(+)
+To https://github.com/soumil-voona/SciFair2026-27.git
+   7cf4345..466299e  main -> main
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F5de60ecdfbd84283891925e5e88c83cf%3Adfaa5566-d8a1-4e4c-93c6-52d14880999b%3A%3A for more details.
+  warnings.warn(
+
+Using backend: ibm_marrakesh
+Job ID: d8t4masbp3hs73840l40
+Bell fidelity: 0.965
+
+Using backend: ibm_kingston
+Job ID: d8t4mddposuc738o691g
+Bell fidelity: 0.964
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d8t4mg4tqbtc73cvrfqg
+Bell fidelity: 0.9515
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: quantum_research_dataset.csv
+Rows added: 466
