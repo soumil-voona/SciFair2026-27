@@ -10,7 +10,7 @@ service = QiskitRuntimeService()
 
 backend_names = ["ibm_marrakesh", "ibm_kingston", "ibm_fez"]
 
-output_file = "quantum_research_dataset.csv"
+output_file = "data/quantum_research_dataset.csv"
 all_rows = []
 
 # --------------------------------------------------
