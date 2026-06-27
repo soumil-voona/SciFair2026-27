@@ -1,0 +1,4 @@
+pandas
+python-dotenv
+qiskit
+qiskit-ibm-runtime
