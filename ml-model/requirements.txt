@@ -4,3 +4,5 @@ joblib
 scikit-learn
 matplotlib
 scipy
+seaborn
+hmmlearn
