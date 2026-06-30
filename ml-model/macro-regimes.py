@@ -13,10 +13,10 @@ from scipy.cluster.hierarchy import dendrogram, linkage
 # STEP 0: LOAD ARTIFACTS FROM standardize.py
 # =============================================================================
 
-df           = pd.read_csv("ml-model/df_with_states.csv")
+df           = pd.read_csv("rsrcs/df_with_states.csv")
 
-pca_features = np.load("ml-model/pca_features.npy")
-gmm_model    = joblib.load("ml-model/gmm_model.pkl")
+pca_features = np.load("rsrcs/pca_features.npy")
+gmm_model    = joblib.load("rsrcs/gmm_model.pkl")
 optimal_k    = gmm_model.n_components
 
 print(f"✅ Loaded {optimal_k}-microstate GMM and {len(df)} data points.")
@@ -76,7 +76,7 @@ plt.title("Macrostate Selection (Agglomerative / Ward)")
 plt.legend()
 plt.grid(True)
 plt.tight_layout()
-plt.savefig("ml-model/macrostate_silhouette.png", dpi=150)
+plt.savefig("rsrcs/macrostate_silhouette.png", dpi=150)
 plt.close()
 
 # =============================================================================
@@ -126,7 +126,7 @@ plt.axhline(
 )
 plt.legend()
 plt.tight_layout()
-plt.savefig("ml-model/microstate_dendrogram.png", dpi=150)
+plt.savefig("rsrcs/microstate_dendrogram.png", dpi=150)
 plt.close()
 print(f"Dendrogram cut height set to {cut_height:.4f} → {optimal_macro_k} macro-states")
 
@@ -230,19 +230,19 @@ plt.xlabel("PCA Component 1")
 plt.ylabel("PCA Component 2")
 plt.grid(True, linestyle="--")
 plt.tight_layout()
-plt.savefig("ml-model/macrostate_clusters.png", dpi=150)
+plt.savefig("rsrcs/macrostate_clusters.png", dpi=150)
 plt.close()
 
 # =============================================================================
 # STEP 10: SAVE ALL OUTPUTS
 # =============================================================================
 
-os.makedirs("ml-model", exist_ok=True)
+os.makedirs("rsrcs", exist_ok=True)
 
-df.to_csv("ml-model/df_with_states.csv", index=False)
-np.save("ml-model/transition_matrix.npy", transition_matrix)
+df.to_csv("rsrcs/df_with_states.csv", index=False)
+np.save("rsrcs/transition_matrix.npy", transition_matrix)
 
-print("\n✅ Saved all outputs to ml-model/:")
+print("\n✅ Saved all outputs to rsrcs/:")
 print("   df_with_states.csv       (with Macro_State column added)")
 print("   transition_matrix.npy")
 print("   macrostate_silhouette.png")
@@ -252,7 +252,7 @@ print("   microstate_dendrogram.png")
 # =====================================================================
 # 1. READ INDEPENDENT FILE DATA & SETUP ENVIRONMENT
 # =====================================================================
-scaled_dataset_path = "ml-model/df_with_stat.csv"
+scaled_dataset_path = "rsrcs/df_with_stat.csv"
 
 if not os.path.exists(scaled_dataset_path):
     # Safe fallback with realistic hardware fluctuations if file is missing
@@ -277,7 +277,7 @@ else:
 # =====================================================================
 # 1. READ INDEPENDENT FILE DATA & SETUP ENVIRONMENT (FIXED VERSION)
 # =====================================================================
-scaled_dataset_path = "ml-model/quantum_research_dataset_scaled.csv"
+scaled_dataset_path = "rsrcs/quantum_research_dataset_scaled.csv"
 
 if os.path.exists(scaled_dataset_path):
     print(f"Loading dataset from: {scaled_dataset_path}")

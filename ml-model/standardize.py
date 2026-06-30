@@ -31,13 +31,13 @@ df_scaled = df.copy()
 df_scaled[numerical_features] = X_scaled
 
 # Persist artifacts
-os.makedirs("ml-model", exist_ok=True)
+os.makedirs("rsrcs", exist_ok=True)
 os.makedirs("models", exist_ok=True)
 
-scaled_dataset_path = "ml-model/quantum_research_dataset_scaled.csv"
+scaled_dataset_path = "rsrcs/quantum_research_dataset_scaled.csv"
 df_scaled.to_csv(scaled_dataset_path, index=False)
 
-scaler_path = "ml-model/standard_scaler.pkl"
+scaler_path = "rsrcs/standard_scaler.pkl"
 joblib.dump(scaler, scaler_path)
 
 print("Scaled Dataset Preview:")
@@ -90,7 +90,7 @@ plt.ylabel('PCA Component 2')
 plt.colorbar(scatter, label='State ID')
 plt.grid(True, linestyle='--')
 plt.tight_layout()
-plt.savefig('ml-model/microstate_clusters.png', dpi=150)
+plt.savefig('rsrcs/microstate_clusters.png', dpi=150)
 plt.show()
 
 # =============================================================================
@@ -98,15 +98,15 @@ plt.show()
 # =============================================================================
 
 # Save the enriched dataframe (now has PCA1, PCA2, State columns)
-df.to_csv("ml-model/df_with_states.csv", index=False)
+df.to_csv("rsrcs/df_with_states.csv", index=False)
 
 # Save pca_features as a numpy array
-np.save("ml-model/pca_features.npy", pca_features)
+np.save("rsrcs/pca_features.npy", pca_features)
 
 # Save the trained GMM model
-joblib.dump(gmm_model, "ml-model/gmm_model.pkl")
+joblib.dump(gmm_model, "rsrcs/gmm_model.pkl")
 
 print("\n✅ Artifacts saved for macro-regimes.py:")
-print("   ml-model/df_with_states.csv")
-print("   ml-model/pca_features.npy")
-print("   ml-model/gmm_model.pkl")
+print("   rsrcs/df_with_states.csv")
+print("   rsrcs/pca_features.npy")
+print("   rsrcs/gmm_model.pkl")
