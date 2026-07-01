@@ -62,3 +62,25 @@ Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn m
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 0
+[main 66be535] Calib Data Update 2026-07-01 08:19:39
+ 2 files changed, 76 insertions(+)
+ create mode 100644 data/cron.err.log
+ create mode 100644 data/cron.out.log
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d92kfb247v0s7380tnu0
+Skipping backend ibm_marrakesh due to error: 'Unable to retrieve result for job d92kfb247v0s7380tnu0. Job was cancelled.'
+
+Using backend: ibm_kingston
+Job ID: d92mdsl958jc73bs0lfg
+Skipping backend ibm_kingston due to error: 'Unable to retrieve result for job d92mdsl958jc73bs0lfg. Job was cancelled.'
+
+Using backend: ibm_fez
+Job ID: d92meua47v0s73810dlg
+Bell fidelity: 0.95025
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 155
