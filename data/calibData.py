@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from qiskit import QuantumCircuit, transpile
 from qiskit_ibm_runtime import QiskitRuntimeService, Sampler
@@ -40,6 +41,11 @@ def submit_job(name):
 def collect_result(name, job, backend, props):
     """Wait for a job result and build dataset rows."""
     print(f"[{name}] Waiting for result...")
+
+    while not job.done():
+        print(f"[{name}] Status: {job.status()}")
+        time.sleep(30)
+
     result = job.result()
 
     bit_array = result[0].data.meas
