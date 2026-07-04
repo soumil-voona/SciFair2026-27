@@ -8,7 +8,7 @@ source venv/bin/activate
 git pull --no-rebase origin main
 
 # Run collection
-python data/calibData.py
+python -u data/calibData.py
 
 # Commit only if there are changes
 git add .
