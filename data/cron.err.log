@@ -938,3 +938,140 @@ Traceback (most recent call last):
     ...<2 lines>...
     ) from ex
 qiskit_ibm_runtime.accounts.exceptions.InvalidAccountError: 'Unable to retrieve instances. Please check that you are using a valid API token.'
+fatal: unable to access 'https://github.com/soumil-voona/SciFair2026-27.git/': Recv failure: Connection reset by peer
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Read timed out. (read timeout=60)
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+  warnings.warn(
+fatal: unable to access 'https://github.com/soumil-voona/SciFair2026-27.git/': Recv failure: Connection reset by peer
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 788, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "/usr/lib/python3.13/http/client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/client.py", line 305, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 842, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/util/retry.py", line 498, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/util/util.py", line 38, in reraise
+    raise value.with_traceback(tb)
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 788, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/connectionpool.py", line 534, in _make_request
+    response = conn.getresponse()
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/urllib3/connection.py", line 571, in getresponse
+    httplib_response = super().getresponse()
+  File "/usr/lib/python3.13/http/client.py", line 1450, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/client.py", line 305, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+urllib3.exceptions.ProtocolError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/accounts/account.py", line 351, in list_instances
+    result = client.search(
+             ~~~~~~~~~~~~~^
+        query="service_name:quantum-computing",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        **proxies_kwargs,
+        ^^^^^^^^^^^^^^^^^
+    ).get_result()
+    ^
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/ibm_platform_services/global_search_v2.py", line 228, in search
+    request = self.prepare_request(
+        method='POST',
+    ...<3 lines>...
+        data=data,
+    )
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/ibm_cloud_sdk_core/base_service.py", line 441, in prepare_request
+    self.authenticator.authenticate(request)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/ibm_cloud_sdk_core/authenticators/iam_request_based_authenticator.py", line 64, in authenticate
+    bearer_token = self.token_manager.get_token()
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/ibm_cloud_sdk_core/token_managers/token_manager.py", line 82, in get_token
+    self.paced_request_token()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/ibm_cloud_sdk_core/token_managers/token_manager.py", line 141, in paced_request_token
+    token_response = self.request_token()
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/ibm_cloud_sdk_core/token_managers/iam_request_based_token_manager.py", line 127, in request_token
+    response = self._request(
+        method='POST',
+    ...<4 lines>...
+        proxies=self.proxies,
+    )
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/ibm_cloud_sdk_core/token_managers/jwt_token_manager.py", line 85, in _request
+    response = requests.request(
+        method=method, url=url, headers=headers, params=params, data=data, auth=auth_tuple, **kwargs
+    )
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/requests/api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/requests/adapters.py", line 711, in send
+    raise ConnectionError(err, request=request)
+requests.exceptions.ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/pi/SciFair2026-27/data/calibData.py", line 10, in <module>
+    service = QiskitRuntimeService()
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py", line 249, in __init__
+    if self._account.instance not in [inst["crn"] for inst in self.instances()]:
+                                                              ~~~~~~~~~~~~~~^^
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py", line 1356, in instances
+    self._all_instances = self._account.list_instances()
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/accounts/account.py", line 366, in list_instances
+    raise InvalidAccountError(
+    ...<2 lines>...
+    ) from ex
+qiskit_ibm_runtime.accounts.exceptions.InvalidAccountError: 'Unable to retrieve instances. Please check that you are using a valid API token.'
