@@ -1212,3 +1212,5 @@ error: cannot pull with rebase: You have unstaged changes.
 error: Please commit or stash them.
 error: cannot pull with rebase: You have unstaged changes.
 error: Please commit or stash them.
+To https://github.com/soumil-voona/SciFair2026-27.git
+   61965f8..1b2bf7b  main -> main
