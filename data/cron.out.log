@@ -104,3 +104,46 @@ Already up to date.
 [main 4ee1155] Calib Data Update 2026-07-04 04:03:13
  2 files changed, 140 insertions(+)
 Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d94qpctgc6cc73ffemv0
+
+Using backend: ibm_marrakesh
+Job ID: d94u9qcql68s73ca03u0
+
+Using backend: ibm_marrakesh
+Job ID: d951qamvtlqs73fusugg
+Bell fidelity: 0.9865
+
+Using backend: ibm_kingston
+Bell fidelity: 0.98775
+
+Using backend: ibm_kingston
+Bell fidelity: 0.983
+
+Using backend: ibm_kingston
+Job ID: d9524lmvtlqs73futa6g
+Job ID: d9524lkql68s73ca4f6g
+Job ID: d9524mvu62ks7396k56g
+Bell fidelity: 0.94775
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d953tn5gc6cc73ffomq0
+Bell fidelity: 0.9505
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Bell fidelity: 0.95
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d953u0fu62ks7396m1b0
+Job ID: d953u1lgc6cc73ffon70
+Bell fidelity: 0.9505
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
