@@ -1214,3 +1214,10 @@ error: cannot pull with rebase: You have unstaged changes.
 error: Please commit or stash them.
 To https://github.com/soumil-voona/SciFair2026-27.git
    61965f8..1b2bf7b  main -> main
+To https://github.com/soumil-voona/SciFair2026-27.git
+   1b2bf7b..87733b8  main -> main
+To https://github.com/soumil-voona/SciFair2026-27.git
+ ! [remote rejected] main -> main (cannot lock ref 'refs/heads/main': is at 3f8db4ea99345f12d8936f79fd66bd82d28d8d4d but expected 1b2bf7b0935aca18f724c1724b93950d5a9b7059)
+error: failed to push some refs to 'https://github.com/soumil-voona/SciFair2026-27.git'
+error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
