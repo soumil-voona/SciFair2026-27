@@ -183,3 +183,63 @@ Bell fidelity: 0.9365
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 248371b] Calib Data Update 2026-07-05 08:41:40
+ 3 files changed, 493 insertions(+)
+
+Using backend: ibm_marrakesh
+Job ID: d95cbs7u62ks7396vfvg
+
+Using backend: ibm_marrakesh
+Job ID: d95fsakql68s73caiv60
+
+Using backend: ibm_marrakesh
+Job ID: d95jcqtgc6cc73fg9170
+
+Using backend: ibm_marrakesh
+Job ID: d95mtbevtlqs73fvisr0
+
+Using backend: ibm_marrakesh
+Job ID: d95qe7cqp3as739prqk0
+Skipping backend ibm_marrakesh due to error: "HTTPSConnectionPool(host='quantum.cloud.ibm.com', port=443): Max retries exceeded with url: /api/v1/jobs/d95qe7cqp3as739prqk0?exclude_params=true (Caused by SSLError(SSLError(5, '[SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2649)')))"
+
+Using backend: ibm_kingston
+Skipping backend ibm_kingston due to error: "HTTPSConnectionPool(host='quantum.cloud.ibm.com', port=443): Max retries exceeded with url: /api/v1/instances/usage (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))"
+
+Using backend: ibm_marrakesh
+Job ID: d95tua8tcv6s73dj4r1g
+
+Using backend: ibm_marrakesh
+Job ID: d961eqif47jc73a5270g
+
+Using backend: ibm_marrakesh
+Job ID: d964vb52su3c739ggtq0
+
+Using backend: ibm_marrakesh
+Job ID: d96c0akqp3as739qdp80
+Bell fidelity: 0.98125
+
+Using backend: ibm_kingston
+Job ID: d96fa0if47jc73a5he9g
+
+Using backend: ibm_marrakesh
+Job ID: d96fgqd2su3c739gt05g
+Bell fidelity: 0.9575
+
+Using backend: ibm_kingston
+Job ID: d96hujqf47jc73a5ke2g
+Bell fidelity: 0.96325
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d96iddd2su3c739h08b0
+Bell fidelity: 0.9695
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d96idjif47jc73a5kue0
+Bell fidelity: 0.9505
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
