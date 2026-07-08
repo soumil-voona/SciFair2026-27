@@ -1513,3 +1513,7 @@ To https://github.com/soumil-voona/SciFair2026-27.git
 error: failed to push some refs to 'https://github.com/soumil-voona/SciFair2026-27.git'
 error: cannot pull with rebase: You have unstaged changes.
 error: Please commit or stash them.
+To https://github.com/soumil-voona/SciFair2026-27.git
+   dc0e018..fed69f1  main -> main
+error: cannot pull with rebase: You have unstaged changes.
+error: Please commit or stash them.
