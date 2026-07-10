@@ -5,7 +5,7 @@ cd /home/pi/SciFair2026-27
 source venv/bin/activate
 
 # Pull latest changes first
-git pull --rebase origin main
+git pull --no-rebase origin main
 
 # Run collection
 python -u data/calibData.py

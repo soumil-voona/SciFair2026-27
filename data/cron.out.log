@@ -371,3 +371,73 @@ Bell fidelity: 0.948
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d980ns0tcv6s73dlh8r0
+Bell fidelity: 0.9765
+
+Using backend: ibm_kingston
+Job ID: d980q352su3c739imckg
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d987orif47jc73a7iuk0
+Bell fidelity: 0.9485
+
+Using backend: ibm_kingston
+Job ID: d987plqf47jc73a7ivc0
+Bell fidelity: 0.965
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d98818l2su3c739iurr0
+Bell fidelity: 0.949
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main ddfd988] Calib Data Update 2026-07-10 00:22:23
+ 4 files changed, 501 insertions(+), 1 deletion(-)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d98b9aotcv6s73dlts80
+Bell fidelity: 0.97375
+
+Using backend: ibm_kingston
+Job ID: d98baigtcv6s73dlttl0
+Bell fidelity: 0.967
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d98e3nt2su3c739j61cg
+Bell fidelity: 0.95575
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 7aa91f5] Calib Data Update 2026-07-10 07:13:36
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d98epqgtcv6s73dm1st0
+Bell fidelity: 0.977
+
+Using backend: ibm_kingston
+Job ID: d98eput2su3c739j6qf0
+Bell fidelity: 0.96525
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d98er0d2su3c739j6sig
+Bell fidelity: 0.9515
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
