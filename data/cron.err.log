@@ -1531,3 +1531,8 @@ To https://github.com/soumil-voona/SciFair2026-27.git
    ddfd988..7aa91f5  main -> main
 From https://github.com/soumil-voona/SciFair2026-27
  * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+   200890d..f975bfa  main       -> origin/main
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_marrakesh currently has a status of maintenance.
+  warnings.warn(
