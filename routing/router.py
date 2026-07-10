@@ -146,86 +146,178 @@ class GraphPlacementRouter:
                 best_cost = total_cost
                 best_mapping = mapping
                 
-        return best_mapping
+        # SABRE Iterative Layout Refinement
+        # Do a few forward-backward routing passes to organically settle the mapping
+        current_mapping = best_mapping
+        iterations = 2
+        for _ in range(iterations):
+            # Forward pass
+            _, _, final_forward = self.route_circuit(circuit, current_mapping, use_calibration)
+            
+            # Reverse circuit
+            rev_circuit = circuit.reverse_ops()
+            
+            # Backward pass starting from final_forward
+            _, _, final_backward = self.route_circuit(rev_circuit, final_forward, use_calibration)
+            
+            # The final mapping of the backward pass is the new initial mapping for the forward pass
+            current_mapping = final_backward
+            
+        return current_mapping
 
     def route_circuit(self, logical_circuit, initial_layout, use_calibration=True):
         """
-        Routes the logical circuit onto the physical backend by:
-        1. Mapping qubits to the physical layout.
-        2. Swapping qubits dynamically along Dijkstra shortest paths for non-local interactions.
-        3. Returning a physical circuit and execution stats.
+        Routes the logical circuit onto the physical backend using a SABRE-style algorithm:
+        1. Maintains a Front Layer of executable gates and a Lookahead Layer for heuristic scoring.
+        2. Evaluates candidate SWAPs based on how they improve distances for current and future gates.
+        3. Dynamically avoids noisy hardware paths while optimizing for minimal depth.
         """
-        # Create a new physical circuit with size matching the backend and same classical registers
+        from qiskit.converters import circuit_to_dag
+        
         physical_circuit = QuantumCircuit(self.hw.num_qubits)
         for creg in logical_circuit.cregs:
             physical_circuit.add_register(creg)
-        
-        # Track the active mapping: logical qubit index -> physical qubit index
+            
         active_layout = initial_layout.copy()
-        # Inverse mapping: physical qubit index -> logical qubit index (or None if empty)
         physical_to_logical = {p: None for p in range(self.hw.num_qubits)}
         for l, p in active_layout.items():
             physical_to_logical[p] = l
             
-        num_swaps = 0
-        
-        # We define path weights based on routing mode
         weight_key = "weight" if use_calibration else None
         
-        for instruction in logical_circuit.data:
-            operation = instruction.operation
-            qubits = instruction.qubits
-            clbits = instruction.clbits
+        # Precompute path matrices
+        if use_calibration:
+            dist_matrix = dict(nx.all_pairs_dijkstra_path_length(self.hw.graph, weight="weight"))
+        else:
+            dist_matrix = dict(nx.all_pairs_shortest_path_length(self.hw.graph))
             
-            if len(qubits) == 1:
-                # Map single-qubit gate to the current physical qubit holding it
-                logical_idx = logical_circuit.find_bit(qubits[0]).index
-                physical_idx = active_layout[logical_idx]
-                physical_circuit.append(operation, [physical_idx], clbits)
+        dag = circuit_to_dag(logical_circuit)
+        front_layer = dag.front_layer()
+        
+        while front_layer:
+            executable_nodes = []
+            for node in front_layer:
+                if node.op.name in ['barrier', 'measure']:
+                    executable_nodes.append(node)
+                    continue
                 
-            elif len(qubits) == 2:
-                # 2-qubit gate
-                l_ctrl = logical_circuit.find_bit(qubits[0]).index
-                l_tgt = logical_circuit.find_bit(qubits[1]).index
-                
-                p_ctrl = active_layout[l_ctrl]
-                p_tgt = active_layout[l_tgt]
-                
-                # Check if physical qubits are adjacent in hardware
-                if self.hw.graph.has_edge(p_ctrl, p_tgt):
-                    physical_circuit.append(operation, [p_ctrl, p_tgt], clbits)
-                else:
-                    # Qubits are not adjacent, need to route using SWAP gates
-                    # Find shortest path in hardware graph from p_ctrl to p_tgt
-                    path = nx.shortest_path(self.hw.graph, source=p_ctrl, target=p_tgt, weight=weight_key)
+                qargs = node.qargs
+                if len(qargs) <= 1:
+                    executable_nodes.append(node)
+                elif len(qargs) == 2:
+                    l0 = logical_circuit.find_bit(qargs[0]).index
+                    l1 = logical_circuit.find_bit(qargs[1]).index
+                    p0 = active_layout.get(l0, None)
+                    p1 = active_layout.get(l1, None)
+                    if p0 is not None and p1 is not None and self.hw.graph.has_edge(p0, p1):
+                        executable_nodes.append(node)
+                        
+            if executable_nodes:
+                for node in executable_nodes:
+                    qargs = node.qargs
+                    cargs = node.cargs
+                    op = node.op
                     
-                    # We swap the control qubit along the path until it is adjacent to the target
-                    # Path: [q_0, q_1, ..., q_k] where q_0 = p_ctrl and q_k = p_tgt
-                    for i in range(len(path) - 2):
-                        u = path[i]
-                        v = path[i + 1]
+                    if len(qargs) == 0:
+                        physical_circuit.append(op, [], cargs)
+                    elif len(qargs) == 1:
+                        l = logical_circuit.find_bit(qargs[0]).index
+                        p = active_layout[l]
+                        physical_circuit.append(op, [p], cargs)
+                    elif len(qargs) == 2:
+                        l0 = logical_circuit.find_bit(qargs[0]).index
+                        l1 = logical_circuit.find_bit(qargs[1]).index
+                        p0 = active_layout[l0]
+                        p1 = active_layout[l1]
+                        physical_circuit.append(op, [p0, p1], cargs)
                         
-                        # Append SWAP to physical circuit
-                        physical_circuit.swap(u, v)
-                        num_swaps += 1
-                        
-                        # Update layout mapping
-                        l_u = physical_to_logical[u]
-                        l_v = physical_to_logical[v]
-                        
-                        # Update the virtual-to-physical locations
-                        active_layout[l_ctrl] = v
-                        physical_to_logical[v] = l_ctrl
-                        physical_to_logical[u] = l_v
-                        if l_v is not None:
-                            active_layout[l_v] = u
-                            
-                    # Now the control qubit is at path[-2], which is adjacent to path[-1] (p_tgt)
-                    p_ctrl_new = path[-2]
-                    physical_circuit.append(operation, [p_ctrl_new, p_tgt], clbits)
-                    
-            elif len(qubits) == 0:
-                # Barrier or other non-qubit operations
-                physical_circuit.append(operation, [], clbits)
+                    dag.remove_op_node(node)
+                front_layer = dag.front_layer()
+                continue
                 
-        return physical_circuit, num_swaps
+            # Need to insert SWAP
+            front_logical_qubits = set()
+            for node in front_layer:
+                for q in node.qargs:
+                    front_logical_qubits.add(logical_circuit.find_bit(q).index)
+                    
+            candidate_swaps = set()
+            for l in front_logical_qubits:
+                p = active_layout[l]
+                for neighbor in self.hw.graph.neighbors(p):
+                    candidate_swaps.add(tuple(sorted((p, neighbor))))
+                    
+            # Define lookahead nodes
+            lookahead_nodes = set()
+            for node in front_layer:
+                for succ in dag.successors(node):
+                    if hasattr(succ, 'op') and len(succ.qargs) == 2:
+                        lookahead_nodes.add(succ)
+                        
+            best_swap = None
+            best_score = float('inf')
+            
+            for swap in candidate_swaps:
+                p_u, p_v = swap
+                l_u = physical_to_logical[p_u]
+                l_v = physical_to_logical[p_v]
+                
+                h_layout = active_layout.copy()
+                if l_u is not None: h_layout[l_u] = p_v
+                if l_v is not None: h_layout[l_v] = p_u
+                    
+                score = 0.0
+                for node in front_layer:
+                    if len(node.qargs) == 2:
+                        l0 = logical_circuit.find_bit(node.qargs[0]).index
+                        l1 = logical_circuit.find_bit(node.qargs[1]).index
+                        score += dist_matrix[h_layout[l0]][h_layout[l1]]
+                        
+                lookahead_score = 0.0
+                for node in lookahead_nodes:
+                    l0 = logical_circuit.find_bit(node.qargs[0]).index
+                    l1 = logical_circuit.find_bit(node.qargs[1]).index
+                    lookahead_score += dist_matrix[h_layout[l0]][h_layout[l1]]
+                    
+                W = 0.5
+                total_score = score + W * lookahead_score
+                
+                if use_calibration:
+                    edge_err = self.hw.graph.edges[p_u, p_v]["error"] if self.hw.graph.has_edge(p_u, p_v) else 0.01
+                    total_score += 15.0 * edge_err
+                    
+                if total_score < best_score:
+                    best_score = total_score
+                    best_swap = swap
+                    
+            p_u, p_v = best_swap
+            physical_circuit.swap(p_u, p_v)
+            
+            l_u = physical_to_logical[p_u]
+            l_v = physical_to_logical[p_v]
+            physical_to_logical[p_u] = l_v
+            physical_to_logical[p_v] = l_u
+            if l_u is not None: active_layout[l_u] = p_v
+            if l_v is not None: active_layout[l_v] = p_u
+
+        optimized, num_swaps = self._optimize_peephole(physical_circuit)
+        return optimized, num_swaps, active_layout
+
+    def _optimize_peephole(self, circuit):
+        """
+        Runs a peephole optimization pass over the physical circuit to:
+        1. Cancel adjacent identical CX gates.
+        2. Merge consecutive RZ gates.
+        """
+        from qiskit.transpiler import PassManager
+        from qiskit.transpiler.passes import InverseCancellation, Optimize1qGatesDecomposition
+        from qiskit.circuit.library import CXGate
+        
+        pm = PassManager([
+            InverseCancellation([CXGate()]),
+            Optimize1qGatesDecomposition(basis=['rz', 'sx', 'x'])
+        ])
+        optimized_circuit = pm.run(circuit)
+        
+        num_swaps = optimized_circuit.count_ops().get('swap', 0)
+        return optimized_circuit, num_swaps

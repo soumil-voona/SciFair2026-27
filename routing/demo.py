@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from qiskit import QuantumCircuit, transpile
 from qiskit.transpiler import Target, InstructionProperties
 from qiskit.circuit.library import IGate, RZGate, SXGate, XGate, CXGate, Measure, SwapGate
-from qiskit.quantum_info import DensityMatrix, Statevector, Kraus
+from qiskit.quantum_info import DensityMatrix, Statevector, Kraus, state_fidelity
 
 from hardware_graph import QuantumHardwareGraph
 from router import GraphPlacementRouter
@@ -109,7 +109,8 @@ def run_subsystem_simulation(physical_circuit, initial_layout, hw_graph, num_log
                     active_layout[l1] = p0
                     
                 if l0 is not None and l1 is not None:
-                    noisy_logical_qc.swap(l0, l1)
+                    # Do NOT apply an algorithmic swap to the logical state.
+                    # Routing SWAPs just move the physical location of the logical qubits.
                     if include_noise:
                         err_cx = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
                         err_swap = 1.0 - (1.0 - err_cx) ** 3
@@ -122,12 +123,12 @@ def run_subsystem_simulation(physical_circuit, initial_layout, hw_graph, num_log
                         err_swap = 1.0 - (1.0 - err_cx) ** 3
                         noisy_logical_qc.append(get_1q_depolarizing_channel(err_swap), [active_l])
                         
-            elif name == 'cx':
+            else:
                 if l0 is not None and l1 is not None:
-                    noisy_logical_qc.cx(l0, l1)
+                    noisy_logical_qc.append(op, [l0, l1])
                     if include_noise:
-                        err_cx = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                        noisy_logical_qc.append(get_2q_depolarizing_channel(err_cx), [l0, l1])
+                        err_2q = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
+                        noisy_logical_qc.append(get_2q_depolarizing_channel(err_2q), [l0, l1])
                         
     # Apply measurement readout errors at the end
     if include_noise:
@@ -143,9 +144,9 @@ def evaluate_circuit_metrics(physical_circuit, initial_layout, hw_graph, num_log
     Computes all benchmark metrics for the physical transpiled circuit.
     """
     # 1. Quantum State Fidelity
-    # Generate noiseless output statevector of the physical circuit execution path
-    qc_noiseless = run_subsystem_simulation(physical_circuit, initial_layout, hw_graph, num_logical, include_noise=False)
-    psi_ideal = Statevector.from_instruction(qc_noiseless)
+    # Generate ideal statevector from the original logical circuit (sans measurements)
+    qc_ideal_clean = qc_ideal.remove_final_measurements(inplace=False)
+    psi_ideal = Statevector.from_instruction(qc_ideal_clean)
     
     # Generate noisy output density matrix
     qc_noisy = run_subsystem_simulation(physical_circuit, initial_layout, hw_graph, num_logical, include_noise=True)
@@ -174,13 +175,13 @@ def evaluate_circuit_metrics(physical_circuit, initial_layout, hw_graph, num_log
         elif len(qubits) == 2:
             p0 = physical_circuit.find_bit(qubits[0]).index
             p1 = physical_circuit.find_bit(qubits[1]).index
-            if name == 'cx':
-                err = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                p_success *= (1.0 - err)
-            elif name == 'swap':
+            if name == 'swap':
                 err_cx = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
                 err_swap = 1.0 - (1.0 - err_cx) ** 3
                 p_success *= (1.0 - err_swap)
+            else:
+                err = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
+                p_success *= (1.0 - err)
                 
     # Readout errors
     # Find final positions
@@ -261,7 +262,13 @@ def main():
     # Build a 4-qubit QFT logical circuit
     num_logical = 4
     logical_qc = build_qft_circuit(num_logical)
-    print(f"Created a {num_logical}-qubit logical QFT circuit.")
+    logical_qc.remove_final_measurements()
+    print(f"Created a {num_logical}-qubit logical QFT circuit. Ops: {logical_qc.count_ops()}")
+    
+    # Decompose logical circuit to native basis before routing
+    print("\nDecomposing logical circuit into native basis before routing...")
+    logical_qc = transpile(logical_qc, basis_gates=['rz', 'sx', 'x', 'cx'], optimization_level=3)
+
     
     # =====================================================================
     # ROUTER IMPLEMENTATIONS
@@ -271,14 +278,14 @@ def main():
     # 1. Custom Router (Calibration-Blind / Static)
     print("\nCompiling with Custom Router (Calibration-Blind / Static)...")
     static_layout = router.find_optimal_mapping(logical_qc, use_calibration=False)
-    static_physical_qc, static_swaps = router.route_circuit(logical_qc, static_layout, use_calibration=False)
+    static_physical_qc, static_swaps, _ = router.route_circuit(logical_qc, static_layout, use_calibration=False)
     print(f"Static Initial Layout: {static_layout}")
     print(f"Static ROUTE COMPLETE. Inserted {static_swaps} SWAP gates.")
     
     # 2. Custom Router (Calibration-Aware / Dynamic)
     print("\nCompiling with Custom Router (Calibration-Aware / Dynamic)...")
     dynamic_layout = router.find_optimal_mapping(logical_qc, use_calibration=True)
-    dynamic_physical_qc, dynamic_swaps = router.route_circuit(logical_qc, dynamic_layout, use_calibration=True)
+    dynamic_physical_qc, dynamic_swaps, _ = router.route_circuit(logical_qc, dynamic_layout, use_calibration=True)
     print(f"Dynamic Initial Layout: {dynamic_layout}")
     print(f"Dynamic ROUTE COMPLETE. Inserted {dynamic_swaps} SWAP gates.")
     
@@ -311,14 +318,32 @@ def main():
     qiskit_physical_qc = transpile(logical_qc, target=target, optimization_level=3)
     
     # Extract Qiskit's initial layout mapping
-    layout_dict = qiskit_physical_qc.layout.input_qubit_mapping
-    qiskit_layout = {logical_qc.find_bit(k).index: v for k, v in layout_dict.items() if k in logical_qc.qubits}
+    virtual_bits_dict = qiskit_physical_qc._layout.initial_layout.get_virtual_bits()
+    qiskit_layout = {}
+    for k, v in virtual_bits_dict.items():
+        if getattr(k, 'register', None) and k.register.name == 'q':
+            qiskit_layout[k.index] = v
+    if not qiskit_layout:
+        # Fallback if names changed
+        qiskit_layout = {i: v for i, (k, v) in enumerate(virtual_bits_dict.items()) if i < 4}
+    
     print(f"IBM Default Initial Layout: {qiskit_layout}")
     print(f"IBM Default ROUTE COMPLETE. Inserted {qiskit_physical_qc.count_ops().get('swap', 0)} SWAP gates.")
     
     # =====================================================================
+    # NATIVE BASIS DECOMPOSITION
+    # (Since we now decompose pre-routing, the physical circuits are already in the native basis. 
+    # Qiskit's optimization_level=3 does its own full mapping, so we leave it as is.)
+    # =====================================================================
+
+    # =====================================================================
     # METRICS EVALUATION
     # =====================================================================
+    print("\nCircuit gate counts (to check for decomposition differences):")
+    print("Static QC counts:", dict(static_physical_qc.count_ops()))
+    print("Dynamic QC counts:", dict(dynamic_physical_qc.count_ops()))
+    print("Qiskit QC counts:", dict(qiskit_physical_qc.count_ops()))
+
     print("\nComputing benchmark metrics...")
     metrics_static = evaluate_circuit_metrics(static_physical_qc, static_layout, hw, num_logical, logical_qc)
     metrics_dynamic = evaluate_circuit_metrics(dynamic_physical_qc, dynamic_layout, hw, num_logical, logical_qc)
