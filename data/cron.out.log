@@ -420,3 +420,24 @@ Bell fidelity: 0.95575
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 7aa91f5] Calib Data Update 2026-07-10 07:13:36
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d98epqgtcv6s73dm1st0
+Bell fidelity: 0.977
+
+Using backend: ibm_kingston
+Job ID: d98eput2su3c739j6qf0
+Bell fidelity: 0.96525
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d98er0d2su3c739j6sig
+Bell fidelity: 0.9515
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
