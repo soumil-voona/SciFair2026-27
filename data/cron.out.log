@@ -114,3 +114,11 @@ Bell fidelity: 0.946
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 5144cde] Calib Data Update 2026-07-14 15:29:23
+ 3 files changed, 510 insertions(+)
+Bell fidelity: 0.9465
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466

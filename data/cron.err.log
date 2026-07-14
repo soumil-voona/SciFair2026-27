@@ -23,3 +23,5 @@ From https://github.com/soumil-voona/SciFair2026-27
  * branch            main       -> FETCH_HEAD
 /home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_fez currently has a status of maintenance.
   warnings.warn(
+To https://github.com/soumil-voona/SciFair2026-27.git
+   d81fc75..5144cde  main -> main
