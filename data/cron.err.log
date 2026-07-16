@@ -41,3 +41,37 @@ To https://github.com/soumil-voona/SciFair2026-27.git
    b34fd41..3b23517  main -> main
 From https://github.com/soumil-voona/SciFair2026-27
  * branch            main       -> FETCH_HEAD
+To https://github.com/soumil-voona/SciFair2026-27.git
+   3b23517..455365b  main -> main
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_marrakesh currently has a status of maintenance.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_marrakesh currently has a status of maintenance.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_marrakesh currently has a status of maintenance.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Max retries exceeded with url: /identity/token (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_marrakesh currently has a status of maintenance.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_marrakesh currently has a status of maintenance.
+  warnings.warn(
+qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16:30,463: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/500dcd4d536d4917a38ce9042253cffa:34791c8c-dfed-4f0a-ab65-4c96941a7a28::
+qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16:30,489: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/500dcd4d536d4917a38ce9042253cffa:34791c8c-dfed-4f0a-ab65-4c96941a7a28::
+qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16:30,670: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/500dcd4d536d4917a38ce9042253cffa:34791c8c-dfed-4f0a-ab65-4c96941a7a28::
+qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16:30,721: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/500dcd4d536d4917a38ce9042253cffa:34791c8c-dfed-4f0a-ab65-4c96941a7a28::
