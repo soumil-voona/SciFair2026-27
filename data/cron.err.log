@@ -75,3 +75,23 @@ qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16
 qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16:30,489: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/500dcd4d536d4917a38ce9042253cffa:34791c8c-dfed-4f0a-ab65-4c96941a7a28::
 qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16:30,670: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/500dcd4d536d4917a38ce9042253cffa:34791c8c-dfed-4f0a-ab65-4c96941a7a28::
 qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-16 08:16:30,721: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/500dcd4d536d4917a38ce9042253cffa:34791c8c-dfed-4f0a-ab65-4c96941a7a28::
+fatal: Unable to create '/home/pi/SciFair2026-27/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
+To https://github.com/soumil-voona/SciFair2026-27.git
+   455365b..9161886  main -> main
+To https://github.com/soumil-voona/SciFair2026-27.git
+ ! [remote rejected] main -> main (cannot lock ref 'refs/heads/main': is at 9161886a88b08a2a7937c175dfd6fb79c3f6cf60 but expected 455365b1617229c2be2146ee26899f68fb21cf92)
+error: failed to push some refs to 'https://github.com/soumil-voona/SciFair2026-27.git'
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_fez currently has a status of maintenance.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_fez currently has a status of maintenance.
+  warnings.warn(
