@@ -330,3 +330,23 @@ Bell fidelity: 0.94775
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main ba1b437] Calib Data Update 2026-07-16 20:02:28
+ 3 files changed, 495 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9crdqineu4c739mc6lg
+Bell fidelity: 0.96925
+
+Using backend: ibm_kingston
+Job ID: d9crfg4inv1c73ao6bo0
+Skipping backend ibm_kingston due to error: 'Unable to retrieve job result. Error code 9707; Failed to execute program: Temporary Internal Error. Try again or contact support. -- https://ibm.biz/error_codes#9707'
+
+Using backend: ibm_fez
+Job ID: d9ct7bsjeosc73fgod1g
+Bell fidelity: 0.9505
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 311
