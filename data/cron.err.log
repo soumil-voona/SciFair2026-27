@@ -95,3 +95,11 @@ From https://github.com/soumil-voona/SciFair2026-27
  * branch            main       -> FETCH_HEAD
 /home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_fez currently has a status of maintenance.
   warnings.warn(
+To https://github.com/soumil-voona/SciFair2026-27.git
+   9161886..aae342d  main -> main
+To https://github.com/soumil-voona/SciFair2026-27.git
+ ! [remote rejected] main -> main (cannot lock ref 'refs/heads/main': is at 5fde0ab270ddcad57dc8a41e45de586ee2f0d268 but expected 9161886a88b08a2a7937c175dfd6fb79c3f6cf60)
+error: failed to push some refs to 'https://github.com/soumil-voona/SciFair2026-27.git'
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+   aae342d..5fde0ab  main       -> origin/main
