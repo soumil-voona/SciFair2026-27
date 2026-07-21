@@ -1,508 +1,762 @@
-Merge made by the 'ort' strategy.
- data/quantum_research_dataset-safety.csv     | 41069 +++++++++++++++++++++++++
- ml-model/df_with_states.csv                  | 22865 --------------
- ml-model/gmm_model.pkl                       |   Bin 5277 -> 0 bytes
- ml-model/hsmm.py                             |   144 +
- ml-model/macro-regimes.py                    |   211 +-
- ml-model/macrostate_clusters.png             |   Bin 236883 -> 0 bytes
- ml-model/macrostate_silhouette.png           |   Bin 55094 -> 0 bytes
- ml-model/microstate_clusters.png             |   Bin 233176 -> 0 bytes
- ml-model/microstate_dendrogram.png           |   Bin 83830 -> 0 bytes
- ml-model/pca_features.npy                    |   Bin 365952 -> 0 bytes
- ml-model/quantum_research_dataset_scaled.csv | 22865 --------------
- ml-model/requirements.txt                    |     2 +
- ml-model/standardize.py                      |    20 +-
- ml-model/statistical_validation.py           |    76 +
- rsrcs/4-way-fidelity-benchmark.png           |   Bin 0 -> 32642 bytes
- rsrcs/df_with_states.csv                     | 40137 ++++++++++++++++++++++++
- rsrcs/fingerprinting_matrix.png              |   Bin 0 -> 56311 bytes
- rsrcs/gmm_model.pkl                          |   Bin 0 -> 4151 bytes
- rsrcs/macrostate_clusters.png                |   Bin 0 -> 214825 bytes
- rsrcs/macrostate_silhouette.png              |   Bin 0 -> 57660 bytes
- rsrcs/microstate_clusters.png                |   Bin 0 -> 208733 bytes
- rsrcs/microstate_dendrogram.png              |   Bin 0 -> 72420 bytes
- rsrcs/pca_features.npy                       |   Bin 0 -> 642304 bytes
- rsrcs/quantum_research_dataset_scaled.csv    | 40137 ++++++++++++++++++++++++
- {ml-model => rsrcs}/standard_scaler.pkl      |   Bin 991 -> 991 bytes
- {ml-model => rsrcs}/transition_matrix.npy    |   Bin 256 -> 256 bytes
- 26 files changed, 121775 insertions(+), 45751 deletions(-)
- create mode 100644 data/quantum_research_dataset-safety.csv
- delete mode 100644 ml-model/df_with_states.csv
- delete mode 100644 ml-model/gmm_model.pkl
- create mode 100644 ml-model/hsmm.py
- delete mode 100644 ml-model/macrostate_clusters.png
- delete mode 100644 ml-model/macrostate_silhouette.png
- delete mode 100644 ml-model/microstate_clusters.png
- delete mode 100644 ml-model/microstate_dendrogram.png
- delete mode 100644 ml-model/pca_features.npy
- delete mode 100644 ml-model/quantum_research_dataset_scaled.csv
- create mode 100644 ml-model/statistical_validation.py
- create mode 100644 rsrcs/4-way-fidelity-benchmark.png
- create mode 100644 rsrcs/df_with_states.csv
- create mode 100644 rsrcs/fingerprinting_matrix.png
- create mode 100644 rsrcs/gmm_model.pkl
- create mode 100644 rsrcs/macrostate_clusters.png
- create mode 100644 rsrcs/macrostate_silhouette.png
- create mode 100644 rsrcs/microstate_clusters.png
- create mode 100644 rsrcs/microstate_dendrogram.png
- create mode 100644 rsrcs/pca_features.npy
- create mode 100644 rsrcs/quantum_research_dataset_scaled.csv
- rename {ml-model => rsrcs}/standard_scaler.pkl (61%)
- rename {ml-model => rsrcs}/transition_matrix.npy (50%)
-Already up to date.
-Already up to date.
 Already up to date.
 
 Using backend: ibm_marrakesh
-Job ID: d92gurmu9n7c73aobirg
-Skipping backend ibm_marrakesh due to error: '525 Server Error:  for url: https://quantum.cloud.ibm.com/api/v1/jobs/d92gurmu9n7c73aobirg?exclude_params=true. <!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 8]>    <html class="no-js ie8 oldie" lang="en-US"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class="no-js" lang="en-US"> <!--<![endif]-->\n<head>\n\n\n<title>quantum.cloud.ibm.com | 525: SSL handshake failed</title>\n<meta charset="UTF-8" />\n<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />\n<meta http-equiv="X-UA-Compatible" content="IE=Edge" />\n<meta name="robots" content="noindex, nofollow" />\n<meta name="viewport" content="width=device-width,initial-scale=1" />\n<link rel="stylesheet" id="cf_styles-css" href="/cdn-cgi/styles/main.css" />\n\n\n</head>\n<body>\n<div id="cf-wrapper">\n    <div id="cf-error-details" class="p-0">\n        <header class="mx-auto pt-10 lg:pt-6 lg:px-8 w-240 lg:w-full mb-8">\n            <h1 class="inline-block sm:block sm:mb-2 font-light text-60 lg:text-4xl text-black-dark leading-tight mr-2">\n              <span class="inline-block">SSL handshake failed</span>\n              <span class="code-label">Error code 525</span>\n            </h1>\n            <div>\n               Visit <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">cloudflare.com</a> for more information.\n            </div>\n            <div class="mt-3">2026-07-01 13:19:31 UTC</div>\n        </header>\n        <div class="my-8 bg-gradient-gray">\n            <div class="w-240 lg:w-full mx-auto">\n                <div class="clearfix md:px-8">\n                  \n<div id="cf-browser-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-browser block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">You</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Browser\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-cloudflare-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    <span class="cf-icon-cloud block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    </a>\n  </div>\n  <span class="md:block w-full truncate">Dallas</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    Cloudflare\n    </a>\n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-host-status" class="cf-error-source relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-server block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-error w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">quantum.cloud.ibm.com</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Host\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-red-error">Error</span>\n</div>\n\n                </div>\n            </div>\n        </div>\n\n        <div class="w-240 lg:w-full mx-auto mb-8 lg:px-8">\n            <div class="clearfix">\n                <div class="w-1/2 md:w-full float-left pr-6 md:pb-10 md:pr-0 leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What happened?</h2>\n                    <p>Cloudflare is unable to establish an SSL connection to the origin server.</p>\n                </div>\n                <div class="w-1/2 md:w-full float-left leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What can I do?</h2>\n                          <h3 class="text-15 font-semibold mb-2">If you\'re a visitor of this website:</h3>\n      <p class="mb-6">Please try again in a few minutes.</p>\n\n      <h3 class="text-15 font-semibold mb-2">If you\'re the owner of this website:</h3>\n      <p><span>It appears that the SSL configuration used is not compatible with Cloudflare. This could happen for a several reasons, including no shared cipher suites.</span> <a rel="noopener noreferrer" href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-525/">Additional troubleshooting information here.</a></p>\n                </div>\n            </div>\n        </div>\n\n        <div class="cf-error-footer cf-wrapper w-240 lg:w-full py-10 sm:py-4 sm:px-8 mx-auto text-center sm:text-left border-solid border-0 border-t border-gray-300">\n  <p class="text-13">\n    <span class="cf-footer-item sm:block sm:mb-1">Cloudflare Ray ID: <strong class="font-semibold">a145b385fbd55060</strong></span>\n    <span class="cf-footer-separator sm:hidden">&bull;</span>\n    <span id="cf-footer-item-ip" class="cf-footer-item hidden sm:block sm:mb-1">\n      Your IP:\n      <button type="button" id="cf-footer-ip-reveal" class="cf-footer-ip-reveal-btn">Click to reveal</button>\n      <span class="hidden" id="cf-footer-ip">72.181.30.214</span>\n      <span class="cf-footer-separator sm:hidden">&bull;</span>\n    </span>\n    <span class="cf-footer-item sm:block sm:mb-1"><span>Performance &amp; security by</span> <a rel="noopener noreferrer" href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" id="brand_link" target="_blank">Cloudflare</a></span>\n    \n  </p>\n  <script>(function(){function d(){var b=a.getElementById("cf-footer-item-ip"),c=a.getElementById("cf-footer-ip-reveal");b&&"classList"in b&&(b.classList.remove("hidden"),c.addEventListener("click",function(){c.classList.add("hidden");a.getElementById("cf-footer-ip").classList.remove("hidden")}))}var a=document;document.addEventListener&&a.addEventListener("DOMContentLoaded",d)})();</script>\n</div><!-- /.error-footer -->\n\n\n    </div>\n</div>\n</body>\n</html>\n'
+Job ID: d9al3re6hjac73fejeb0
+Bell fidelity: 0.98275
+
+Using backend: ibm_kingston
+Job ID: d9al3vjv6alc73crv0b0
+Bell fidelity: 0.935
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9al43u6hjac73fejelg
+Bell fidelity: 0.94925
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main e391b2f] Calib Data Update 2026-07-13 16:06:00
+ 3 files changed, 487 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9aokbeg26ic73df16o0
+Bell fidelity: 0.9705
+
+Using backend: ibm_kingston
+Job ID: d9aokfjv6alc73cs3sb0
+Bell fidelity: 0.9595
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9aokjvu62qs738obff0
+Bell fidelity: 0.9605
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main e9ad6a3] Calib Data Update 2026-07-13 20:03:56
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9as4qmg26ic73df5m80
+Bell fidelity: 0.985
+
+Using backend: ibm_kingston
+Job ID: d9as4uu6hjac73feste0
+Bell fidelity: 0.962
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9as5lug26ic73df5o90
+Bell fidelity: 0.95125
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 9ced365] Calib Data Update 2026-07-14 00:02:45
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9avlbfu62qs738ok5gg
+Bell fidelity: 0.985
+
+Using backend: ibm_kingston
+Job ID: d9avlhm6hjac73ff1ik0
+Bell fidelity: 0.969
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9avlrvu62qs738ok64g
+Bell fidelity: 0.9605
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main d81fc75] Calib Data Update 2026-07-14 04:01:51
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9b35rnu62qs738onq30
+Bell fidelity: 0.98575
+
+Using backend: ibm_kingston
+Job ID: d9b35vrv6alc73csgmjg
+Bell fidelity: 0.974
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9b3uu66hjac73ff689g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9b6mb7u62qs738os3t0
+Bell fidelity: 0.98025
+
+Using backend: ibm_kingston
+Job ID: d9b6rmjv6alc73csl9kg
+Bell fidelity: 0.963
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9b7k73v6alc73csm6tg
+Bell fidelity: 0.946
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 5144cde] Calib Data Update 2026-07-14 15:29:23
+ 3 files changed, 510 insertions(+)
+Bell fidelity: 0.9465
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main a06b232] Calib Data Update 2026-07-14 15:29:32
+ 3 files changed, 476 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ba6qug26ic73dfmeog
+Bell fidelity: 0.94075
+
+Using backend: ibm_kingston
+Job ID: d9ba6veg26ic73dfmetg
+Bell fidelity: 0.96875
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9bbvn3v6alc73csr7h0
+Bell fidelity: 0.95225
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main d8d60eb] Calib Data Update 2026-07-14 18:26:19
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9bdnajv6alc73csu4r0
+Bell fidelity: 0.97725
+
+Using backend: ibm_kingston
+Job ID: d9bdnf3v6alc73csu500
+Bell fidelity: 0.96825
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9bejf6g26ic73dfs88g
+Bell fidelity: 0.9505
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main b34fd41] Calib Data Update 2026-07-14 21:23:08
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9bh7qnu62qs738p8q7g
+Bell fidelity: 0.982
+
+Using backend: ibm_kingston
+Job ID: d9bh807u62qs738p8qe0
+Bell fidelity: 0.97225
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9bh88u6hjac73ffn2k0
+Bell fidelity: 0.9465
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 3b23517] Calib Data Update 2026-07-15 00:10:42
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9bkob7u62qs738pdceg
+Bell fidelity: 0.9755
+
+Using backend: ibm_kingston
+Job ID: d9bkrae6hjac73ffrrqg
+Bell fidelity: 0.96
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9bkt5ug26ic73dg45ug
+Bell fidelity: 0.94025
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 455365b] Calib Data Update 2026-07-15 04:15:41
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9bo8qjv6alc73ctbbig
+Bell fidelity: 0.98575
+
+Using backend: ibm_kingston
+Job ID: d9bogffu62qs738php30
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9brpb3v6alc73ctfne0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9bv9s7ngvls73a8ppig
+Already up to date.
+Skipping backend ibm_marrakesh due to error: 'HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs/d9bv9s7ngvls73a8ppig?exclude_params=true (Caused by NameResolutionError("HTTPSConnection(host=\'quantum.cloud.ibm.com\', port=443): Failed to resolve \'quantum.cloud.ibm.com\' ([Errno -3] Temporary failure in name resolution)"))'
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9c6atc1osis73bjeqd0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9c9rcvngvls73a96teg
+Bell fidelity: 0.9865
+
+Using backend: ibm_kingston
+Job ID: d9cacan550hc73dl4bkg
+Bell fidelity: 0.98125
+
+Using backend: ibm_kingston
+Job ID: d9cacbv550hc73dl4bmg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9cdbsn550hc73dl7qf0
+Skipping backend ibm_marrakesh due to error: '525 Server Error:  for url: https://quantum.cloud.ibm.com/api/v1/jobs/d9cdbsn550hc73dl7qf0?exclude_params=true. <!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 8]>    <html class="no-js ie8 oldie" lang="en-US"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class="no-js" lang="en-US"> <!--<![endif]-->\n<head>\n\n\n<title>quantum.cloud.ibm.com | 525: SSL handshake failed</title>\n<meta charset="UTF-8" />\n<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />\n<meta http-equiv="X-UA-Compatible" content="IE=Edge" />\n<meta name="robots" content="noindex, nofollow" />\n<meta name="viewport" content="width=device-width,initial-scale=1" />\n<link rel="stylesheet" id="cf_styles-css" href="/cdn-cgi/styles/main.css" />\n\n\n</head>\n<body>\n<div id="cf-wrapper">\n    <div id="cf-error-details" class="p-0">\n        <header class="mx-auto pt-10 lg:pt-6 lg:px-8 w-240 lg:w-full mb-8">\n            <h1 class="inline-block sm:block sm:mb-2 font-light text-60 lg:text-4xl text-black-dark leading-tight mr-2">\n              <span class="inline-block">SSL handshake failed</span>\n              <span class="code-label">Error code 525</span>\n            </h1>\n            <div>\n               Visit <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">cloudflare.com</a> for more information.\n            </div>\n            <div class="mt-3">2026-07-16 13:16:30 UTC</div>\n        </header>\n        <div class="my-8 bg-gradient-gray">\n            <div class="w-240 lg:w-full mx-auto">\n                <div class="clearfix md:px-8">\n                  \n<div id="cf-browser-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-browser block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">You</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Browser\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-cloudflare-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    <span class="cf-icon-cloud block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    </a>\n  </div>\n  <span class="md:block w-full truncate">Dallas</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    Cloudflare\n    </a>\n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-host-status" class="cf-error-source relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-server block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-error w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">quantum.cloud.ibm.com</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Host\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-red-error">Error</span>\n</div>\n\n                </div>\n            </div>\n        </div>\n\n        <div class="w-240 lg:w-full mx-auto mb-8 lg:px-8">\n            <div class="clearfix">\n                <div class="w-1/2 md:w-full float-left pr-6 md:pb-10 md:pr-0 leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What happened?</h2>\n                    <p>Cloudflare is unable to establish an SSL connection to the origin server.</p>\n                </div>\n                <div class="w-1/2 md:w-full float-left leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What can I do?</h2>\n                          <h3 class="text-15 font-semibold mb-2">If you\'re a visitor of this website:</h3>\n      <p class="mb-6">Please try again in a few minutes.</p>\n\n      <h3 class="text-15 font-semibold mb-2">If you\'re the owner of this website:</h3>\n      <p><span>It appears that the SSL configuration used is not compatible with Cloudflare. This could happen for a several reasons, including no shared cipher suites.</span> <a rel="noopener noreferrer" href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-525/">Additional troubleshooting information here.</a></p>\n                </div>\n            </div>\n        </div>\n\n        <div class="cf-error-footer cf-wrapper w-240 lg:w-full py-10 sm:py-4 sm:px-8 mx-auto text-center sm:text-left border-solid border-0 border-t border-gray-300">\n  <p class="text-13">\n    <span class="cf-footer-item sm:block sm:mb-1">Cloudflare Ray ID: <strong class="font-semibold">a1c1481f2e44e599</strong></span>\n    <span class="cf-footer-separator sm:hidden">&bull;</span>\n    <span id="cf-footer-item-ip" class="cf-footer-item hidden sm:block sm:mb-1">\n      Your IP:\n      <button type="button" id="cf-footer-ip-reveal" class="cf-footer-ip-reveal-btn">Click to reveal</button>\n      <span class="hidden" id="cf-footer-ip">72.181.30.214</span>\n      <span class="cf-footer-separator sm:hidden">&bull;</span>\n    </span>\n    <span class="cf-footer-item sm:block sm:mb-1"><span>Performance &amp; security by</span> <a rel="noopener noreferrer" href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" id="brand_link" target="_blank">Cloudflare</a></span>\n    \n  </p>\n  <script>(function(){function d(){var b=a.getElementById("cf-footer-item-ip"),c=a.getElementById("cf-footer-ip-reveal");b&&"classList"in b&&(b.classList.remove("hidden"),c.addEventListener("click",function(){c.classList.add("hidden");a.getElementById("cf-footer-ip").classList.remove("hidden")}))}var a=document;document.addEventListener&&a.addEventListener("DOMContentLoaded",d)})();</script>\n</div><!-- /.error-footer -->\n\n\n    </div>\n</div>\n</body>\n</html>\n'
+Skipping backend ibm_kingston due to error: '525 Server Error:  for url: https://quantum.cloud.ibm.com/api/v1/jobs/d9cacbv550hc73dl4bmg?exclude_params=true. <!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 8]>    <html class="no-js ie8 oldie" lang="en-US"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class="no-js" lang="en-US"> <!--<![endif]-->\n<head>\n\n\n<title>quantum.cloud.ibm.com | 525: SSL handshake failed</title>\n<meta charset="UTF-8" />\n<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />\n<meta http-equiv="X-UA-Compatible" content="IE=Edge" />\n<meta name="robots" content="noindex, nofollow" />\n<meta name="viewport" content="width=device-width,initial-scale=1" />\n<link rel="stylesheet" id="cf_styles-css" href="/cdn-cgi/styles/main.css" />\n\n\n</head>\n<body>\n<div id="cf-wrapper">\n    <div id="cf-error-details" class="p-0">\n        <header class="mx-auto pt-10 lg:pt-6 lg:px-8 w-240 lg:w-full mb-8">\n            <h1 class="inline-block sm:block sm:mb-2 font-light text-60 lg:text-4xl text-black-dark leading-tight mr-2">\n              <span class="inline-block">SSL handshake failed</span>\n              <span class="code-label">Error code 525</span>\n            </h1>\n            <div>\n               Visit <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">cloudflare.com</a> for more information.\n            </div>\n            <div class="mt-3">2026-07-16 13:16:30 UTC</div>\n        </header>\n        <div class="my-8 bg-gradient-gray">\n            <div class="w-240 lg:w-full mx-auto">\n                <div class="clearfix md:px-8">\n                  \n<div id="cf-browser-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-browser block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">You</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Browser\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-cloudflare-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    <span class="cf-icon-cloud block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    </a>\n  </div>\n  <span class="md:block w-full truncate">Dallas</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    Cloudflare\n    </a>\n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-host-status" class="cf-error-source relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-server block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-error w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">quantum.cloud.ibm.com</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Host\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-red-error">Error</span>\n</div>\n\n                </div>\n            </div>\n        </div>\n\n        <div class="w-240 lg:w-full mx-auto mb-8 lg:px-8">\n            <div class="clearfix">\n                <div class="w-1/2 md:w-full float-left pr-6 md:pb-10 md:pr-0 leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What happened?</h2>\n                    <p>Cloudflare is unable to establish an SSL connection to the origin server.</p>\n                </div>\n                <div class="w-1/2 md:w-full float-left leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What can I do?</h2>\n                          <h3 class="text-15 font-semibold mb-2">If you\'re a visitor of this website:</h3>\n      <p class="mb-6">Please try again in a few minutes.</p>\n\n      <h3 class="text-15 font-semibold mb-2">If you\'re the owner of this website:</h3>\n      <p><span>It appears that the SSL configuration used is not compatible with Cloudflare. This could happen for a several reasons, including no shared cipher suites.</span> <a rel="noopener noreferrer" href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-525/">Additional troubleshooting information here.</a></p>\n                </div>\n            </div>\n        </div>\n\n        <div class="cf-error-footer cf-wrapper w-240 lg:w-full py-10 sm:py-4 sm:px-8 mx-auto text-center sm:text-left border-solid border-0 border-t border-gray-300">\n  <p class="text-13">\n    <span class="cf-footer-item sm:block sm:mb-1">Cloudflare Ray ID: <strong class="font-semibold">a1c14820ddc23458</strong></span>\n    <span class="cf-footer-separator sm:hidden">&bull;</span>\n    <span id="cf-footer-item-ip" class="cf-footer-item hidden sm:block sm:mb-1">\n      Your IP:\n      <button type="button" id="cf-footer-ip-reveal" class="cf-footer-ip-reveal-btn">Click to reveal</button>\n      <span class="hidden" id="cf-footer-ip">72.181.30.214</span>\n      <span class="cf-footer-separator sm:hidden">&bull;</span>\n    </span>\n    <span class="cf-footer-item sm:block sm:mb-1"><span>Performance &amp; security by</span> <a rel="noopener noreferrer" href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" id="brand_link" target="_blank">Cloudflare</a></span>\n    \n  </p>\n  <script>(function(){function d(){var b=a.getElementById("cf-footer-item-ip"),c=a.getElementById("cf-footer-ip-reveal");b&&"classList"in b&&(b.classList.remove("hidden"),c.addEventListener("click",function(){c.classList.add("hidden");a.getElementById("cf-footer-ip").classList.remove("hidden")}))}var a=document;document.addEventListener&&a.addEventListener("DOMContentLoaded",d)})();</script>\n</div><!-- /.error-footer -->\n\n\n    </div>\n</div>\n</body>\n</html>\n'
 Skipping backend ibm_kingston due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
+Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
+Skipping backend ibm_kingston due to error: '525 Server Error:  for url: https://quantum.cloud.ibm.com/api/v1/jobs/d9cacan550hc73dl4bkg?exclude_params=true. <!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 8]>    <html class="no-js ie8 oldie" lang="en-US"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class="no-js" lang="en-US"> <!--<![endif]-->\n<head>\n\n\n<title>quantum.cloud.ibm.com | 525: SSL handshake failed</title>\n<meta charset="UTF-8" />\n<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />\n<meta http-equiv="X-UA-Compatible" content="IE=Edge" />\n<meta name="robots" content="noindex, nofollow" />\n<meta name="viewport" content="width=device-width,initial-scale=1" />\n<link rel="stylesheet" id="cf_styles-css" href="/cdn-cgi/styles/main.css" />\n\n\n</head>\n<body>\n<div id="cf-wrapper">\n    <div id="cf-error-details" class="p-0">\n        <header class="mx-auto pt-10 lg:pt-6 lg:px-8 w-240 lg:w-full mb-8">\n            <h1 class="inline-block sm:block sm:mb-2 font-light text-60 lg:text-4xl text-black-dark leading-tight mr-2">\n              <span class="inline-block">SSL handshake failed</span>\n              <span class="code-label">Error code 525</span>\n            </h1>\n            <div>\n               Visit <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">cloudflare.com</a> for more information.\n            </div>\n            <div class="mt-3">2026-07-16 13:16:30 UTC</div>\n        </header>\n        <div class="my-8 bg-gradient-gray">\n            <div class="w-240 lg:w-full mx-auto">\n                <div class="clearfix md:px-8">\n                  \n<div id="cf-browser-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-browser block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">You</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Browser\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-cloudflare-status" class=" relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    <span class="cf-icon-cloud block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-ok w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    </a>\n  </div>\n  <span class="md:block w-full truncate">Dallas</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    <a href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" target="_blank" rel="noopener noreferrer">\n    Cloudflare\n    </a>\n  </h3>\n  <span class="leading-1.3 text-2xl text-green-success">Working</span>\n</div>\n\n<div id="cf-host-status" class="cf-error-source relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">\n  <div class="relative mb-10 md:m-0">\n    \n    <span class="cf-icon-server block md:hidden h-20 bg-center bg-no-repeat"></span>\n    <span class="cf-icon-error w-12 h-12 absolute left-1/2 md:left-auto md:right-0 md:top-0 -ml-6 -bottom-4"></span>\n    \n  </div>\n  <span class="md:block w-full truncate">quantum.cloud.ibm.com</span>\n  <h3 class="md:inline-block mt-3 md:mt-0 text-2xl text-gray-600 font-light leading-1.3">\n    \n    Host\n    \n  </h3>\n  <span class="leading-1.3 text-2xl text-red-error">Error</span>\n</div>\n\n                </div>\n            </div>\n        </div>\n\n        <div class="w-240 lg:w-full mx-auto mb-8 lg:px-8">\n            <div class="clearfix">\n                <div class="w-1/2 md:w-full float-left pr-6 md:pb-10 md:pr-0 leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What happened?</h2>\n                    <p>Cloudflare is unable to establish an SSL connection to the origin server.</p>\n                </div>\n                <div class="w-1/2 md:w-full float-left leading-relaxed">\n                    <h2 class="text-3xl font-normal leading-1.3 mb-4">What can I do?</h2>\n                          <h3 class="text-15 font-semibold mb-2">If you\'re a visitor of this website:</h3>\n      <p class="mb-6">Please try again in a few minutes.</p>\n\n      <h3 class="text-15 font-semibold mb-2">If you\'re the owner of this website:</h3>\n      <p><span>It appears that the SSL configuration used is not compatible with Cloudflare. This could happen for a several reasons, including no shared cipher suites.</span> <a rel="noopener noreferrer" href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-525/">Additional troubleshooting information here.</a></p>\n                </div>\n            </div>\n        </div>\n\n        <div class="cf-error-footer cf-wrapper w-240 lg:w-full py-10 sm:py-4 sm:px-8 mx-auto text-center sm:text-left border-solid border-0 border-t border-gray-300">\n  <p class="text-13">\n    <span class="cf-footer-item sm:block sm:mb-1">Cloudflare Ray ID: <strong class="font-semibold">a1c14821bf0e6af5</strong></span>\n    <span class="cf-footer-separator sm:hidden">&bull;</span>\n    <span id="cf-footer-item-ip" class="cf-footer-item hidden sm:block sm:mb-1">\n      Your IP:\n      <button type="button" id="cf-footer-ip-reveal" class="cf-footer-ip-reveal-btn">Click to reveal</button>\n      <span class="hidden" id="cf-footer-ip">72.181.30.214</span>\n      <span class="cf-footer-separator sm:hidden">&bull;</span>\n    </span>\n    <span class="cf-footer-item sm:block sm:mb-1"><span>Performance &amp; security by</span> <a rel="noopener noreferrer" href="https://www.cloudflare.com/5xx-error-landing?utm_source=errorcode_525&utm_campaign=quantum.cloud.ibm.com" id="brand_link" target="_blank">Cloudflare</a></span>\n    \n  </p>\n  <script>(function(){function d(){var b=a.getElementById("cf-footer-item-ip"),c=a.getElementById("cf-footer-ip-reveal");b&&"classList"in b&&(b.classList.remove("hidden"),c.addEventListener("click",function(){c.classList.add("hidden");a.getElementById("cf-footer-ip").classList.remove("hidden")}))}var a=document;document.addEventListener&&a.addEventListener("DOMContentLoaded",d)})();</script>\n</div><!-- /.error-footer -->\n\n\n    </div>\n</div>\n</body>\n</html>\n'
+Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
 Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 0
-[main 66be535] Calib Data Update 2026-07-01 08:19:39
- 2 files changed, 76 insertions(+)
- create mode 100644 data/cron.err.log
- create mode 100644 data/cron.out.log
-Already up to date.
-
-Using backend: ibm_marrakesh
-Job ID: d92kfb247v0s7380tnu0
-Skipping backend ibm_marrakesh due to error: 'Unable to retrieve result for job d92kfb247v0s7380tnu0. Job was cancelled.'
-
-Using backend: ibm_kingston
-Job ID: d92mdsl958jc73bs0lfg
-Skipping backend ibm_kingston due to error: 'Unable to retrieve result for job d92mdsl958jc73bs0lfg. Job was cancelled.'
-
-Using backend: ibm_fez
-Job ID: d92meua47v0s73810dlg
-Bell fidelity: 0.95025
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
-Rows added: 155
-[main c1f2b4b] Calib Data Update 2026-07-02 20:03:17
- 1 file changed, 128 insertions(+)
-[main a636a86] Calib Data Update 2026-07-03 00:03:46
- 2 files changed, 128 insertions(+)
-Already up to date.
-[main 81adb52] Calib Data Update 2026-07-03 04:01:34
- 2 files changed, 149 insertions(+)
-[main 50d39bd] Calib Data Update 2026-07-03 08:03:13
- 2 files changed, 131 insertions(+)
-[main ebcf409] Calib Data Update 2026-07-03 12:02:16
- 2 files changed, 131 insertions(+)
-Already up to date.
-[main 83a329a] Calib Data Update 2026-07-03 16:01:26
- 2 files changed, 124 insertions(+)
-[main cb207cb] Calib Data Update 2026-07-03 20:03:48
- 2 files changed, 147 insertions(+)
-Already up to date.
-[main 4ee1155] Calib Data Update 2026-07-04 04:03:13
- 2 files changed, 140 insertions(+)
-Already up to date.
-Already up to date.
-
-Using backend: ibm_marrakesh
-Job ID: d94qpctgc6cc73ffemv0
-
-Using backend: ibm_marrakesh
-Job ID: d94u9qcql68s73ca03u0
-
-Using backend: ibm_marrakesh
-Job ID: d951qamvtlqs73fusugg
-Bell fidelity: 0.9865
-
-Using backend: ibm_kingston
-Bell fidelity: 0.98775
-
-Using backend: ibm_kingston
-Bell fidelity: 0.983
-
-Using backend: ibm_kingston
-Job ID: d9524lmvtlqs73futa6g
-Job ID: d9524lkql68s73ca4f6g
-Job ID: d9524mvu62ks7396k56g
-Bell fidelity: 0.94775
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d953tn5gc6cc73ffomq0
-Bell fidelity: 0.9505
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Bell fidelity: 0.95
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d953u0fu62ks7396m1b0
-Job ID: d953u1lgc6cc73ffon70
-Bell fidelity: 0.9505
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+Rows added: 156
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main 1b2bf7b] Calib Data Update 2026-07-05 06:25:13
- 3 files changed, 515 insertions(+)
-Bell fidelity: 0.948
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-Bell fidelity: 0.94275
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main 87733b8] Calib Data Update 2026-07-05 06:25:49
- 3 files changed, 948 insertions(+)
-[main 3f8db4e] Calib Data Update 2026-07-05 06:25:52
+Rows added: 156
+[main 4368d80] Calib Data Update 2026-07-16 08:16:50
+ 3 files changed, 405 insertions(+)
+[main 9161886] Calib Data Update 2026-07-16 08:16:52
  1 file changed, 2 insertions(+)
+Already up to date.
 
 Using backend: ibm_marrakesh
-Job ID: d955arlgc6cc73ffq4v0
-Bell fidelity: 0.9795
+Job ID: d9cgsasinv1c73anp29g
+Bell fidelity: 0.98675
 
 Using backend: ibm_kingston
-Job ID: d955bbevtlqs73fv0jlg
-Bell fidelity: 0.963
+Job ID: d9cgt7cinv1c73anp38g
+Bell fidelity: 0.95825
   Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
 
 Using backend: ibm_fez
-Job ID: d955tn4ql68s73ca8dbg
-Bell fidelity: 0.9365
+Job ID: d9ck4h2neu4c739m2mk0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ckcrkjeosc73fgcu9g
+Bell fidelity: 0.98875
+
+Using backend: ibm_kingston
+Job ID: d9ckf6kjeosc73fgd130
+Bell fidelity: 0.95925
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9cl2kaneu4c739m41e0
+Bell fidelity: 0.94725
   Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
-[main 248371b] Calib Data Update 2026-07-05 08:41:40
- 3 files changed, 493 insertions(+)
+Bell fidelity: 0.949
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+[main aae342d] Calib Data Update 2026-07-16 18:09:00
+ 3 files changed, 520 insertions(+)
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 5fde0ab] Calib Data Update 2026-07-16 18:09:06
+ 2 files changed, 474 insertions(+)
+Already up to date.
 
 Using backend: ibm_marrakesh
-Job ID: d95cbs7u62ks7396vfvg
-
-Using backend: ibm_marrakesh
-Job ID: d95fsakql68s73caiv60
-
-Using backend: ibm_marrakesh
-Job ID: d95jcqtgc6cc73fg9170
-
-Using backend: ibm_marrakesh
-Job ID: d95mtbevtlqs73fvisr0
-
-Using backend: ibm_marrakesh
-Job ID: d95qe7cqp3as739prqk0
-Skipping backend ibm_marrakesh due to error: "HTTPSConnectionPool(host='quantum.cloud.ibm.com', port=443): Max retries exceeded with url: /api/v1/jobs/d95qe7cqp3as739prqk0?exclude_params=true (Caused by SSLError(SSLError(5, '[SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2649)')))"
+Job ID: d9cntasjeosc73fghepg
+Bell fidelity: 0.992
 
 Using backend: ibm_kingston
-Skipping backend ibm_kingston due to error: "HTTPSConnectionPool(host='quantum.cloud.ibm.com', port=443): Max retries exceeded with url: /api/v1/instances/usage (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))"
-
-Using backend: ibm_marrakesh
-Job ID: d95tua8tcv6s73dj4r1g
-
-Using backend: ibm_marrakesh
-Job ID: d961eqif47jc73a5270g
-
-Using backend: ibm_marrakesh
-Job ID: d964vb52su3c739ggtq0
-
-Using backend: ibm_marrakesh
-Job ID: d96c0akqp3as739qdp80
-Bell fidelity: 0.98125
-
-Using backend: ibm_kingston
-Job ID: d96fa0if47jc73a5he9g
-
-Using backend: ibm_marrakesh
-Job ID: d96fgqd2su3c739gt05g
-Bell fidelity: 0.9575
-
-Using backend: ibm_kingston
-Job ID: d96hujqf47jc73a5ke2g
-Bell fidelity: 0.96325
+Job ID: d9cntf4jeosc73fghev0
+Bell fidelity: 0.962
   Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
 
 Using backend: ibm_fez
-Job ID: d96iddd2su3c739h08b0
-Bell fidelity: 0.9695
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+Job ID: d9cntvhhtsac739c0r50
+Bell fidelity: 0.94775
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main ba1b437] Calib Data Update 2026-07-16 20:02:28
+ 3 files changed, 495 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9crdqineu4c739mc6lg
+Bell fidelity: 0.96925
+
+Using backend: ibm_kingston
+Job ID: d9crfg4inv1c73ao6bo0
+Skipping backend ibm_kingston due to error: 'Unable to retrieve job result. Error code 9707; Failed to execute program: Temporary Internal Error. Try again or contact support. -- https://ibm.biz/error_codes#9707'
 
 Using backend: ibm_fez
-Job ID: d96idjif47jc73a5kue0
+Job ID: d9ct7bsjeosc73fgod1g
 Bell fidelity: 0.9505
   Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main 59273d2] Calib Data Update 2026-07-07 11:19:03
- 3 files changed, 584 insertions(+)
+Rows added: 311
+[main 48cb852] Calib Data Update 2026-07-17 02:03:30
+ 3 files changed, 335 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9cuuasjeosc73fgqpfg
+Bell fidelity: 0.98725
+
+Using backend: ibm_kingston
+Job ID: d9cuufaneu4c739mgs3g
+Bell fidelity: 0.96275
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9cuvtineu4c739mgud0
 Bell fidelity: 0.95275
   Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
-[main d7560a3] Calib Data Update 2026-07-07 11:19:27
- 3 files changed, 476 insertions(+)
-
-Using backend: ibm_marrakesh
-Job ID: d96j1bkqp3as739qlqv0
-Bell fidelity: 0.96675
-
-Using backend: ibm_kingston
-Job ID: d96j432f47jc73a5lovg
-Bell fidelity: 0.96075
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d96j5pt2su3c739h14h0
-Bell fidelity: 0.95625
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main 62febdd] Calib Data Update 2026-07-07 12:11:04
- 3 files changed, 490 insertions(+)
-
-Using backend: ibm_marrakesh
-Job ID: d96mhpsqp3as739qpigg
-
-Using backend: ibm_marrakesh
-Job ID: d96q2ad2su3c739h8k90
-
-Using backend: ibm_marrakesh
-Job ID: d96tird2su3c739hc7qg
-Bell fidelity: 0.98475
-
-Using backend: ibm_kingston
-Job ID: d96tl2otcv6s73dk6tcg
-Bell fidelity: 0.98375
-
-Using backend: ibm_kingston
-Bell fidelity: 0.98275
-
-Using backend: ibm_kingston
-Job ID: d96tvvaf47jc73a61c5g
-Job ID: d96u002f47jc73a61c6g
-Bell fidelity: 0.96125
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d96u1sl2su3c739hcqmg
-Bell fidelity: 0.963
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Bell fidelity: 0.968
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d96u2fif47jc73a61eo0
-Job ID: d96u2g8tcv6s73dk7dr0
-[main 0743540] Calib Data Update 2026-07-08 04:00:54
- 2 files changed, 240 insertions(+)
-Bell fidelity: 0.92825
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-Bell fidelity: 0.9345
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-Bell fidelity: 0.933
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main 58547d8] Calib Data Update 2026-07-08 06:13:57
- 3 files changed, 1420 insertions(+)
-[main dc0e018] Calib Data Update 2026-07-08 06:13:59
- 1 file changed, 2 insertions(+)
-
-Using backend: ibm_marrakesh
-Job ID: d974jqsqp3as739rait0
-Bell fidelity: 0.98175
-
-Using backend: ibm_kingston
-Job ID: d97515l2su3c739hm0a0
-Bell fidelity: 0.96175
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d975g0sqp3as739rbl90
-Bell fidelity: 0.96075
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main fed69f1] Calib Data Update 2026-07-08 09:18:11
- 3 files changed, 510 insertions(+)
-
-Using backend: ibm_marrakesh
-Job ID: d9784a52su3c739hpqrg
-Bell fidelity: 0.98575
-
-Using backend: ibm_kingston
-Job ID: d9784e0tcv6s73dkkne0
-Bell fidelity: 0.958
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d9784n4qp3as739revf0
-Bell fidelity: 0.948
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-Already up to date.
-
-Using backend: ibm_marrakesh
-Job ID: d980ns0tcv6s73dlh8r0
-Bell fidelity: 0.9765
-
-Using backend: ibm_kingston
-Job ID: d980q352su3c739imckg
-Already up to date.
-Already up to date.
-
-Using backend: ibm_marrakesh
-Job ID: d987orif47jc73a7iuk0
-Bell fidelity: 0.9485
-
-Using backend: ibm_kingston
-Job ID: d987plqf47jc73a7ivc0
-Bell fidelity: 0.965
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d98818l2su3c739iurr0
-Bell fidelity: 0.949
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main ddfd988] Calib Data Update 2026-07-10 00:22:23
- 4 files changed, 501 insertions(+), 1 deletion(-)
-Already up to date.
-
-Using backend: ibm_marrakesh
-Job ID: d98b9aotcv6s73dlts80
-Bell fidelity: 0.97375
-
-Using backend: ibm_kingston
-Job ID: d98baigtcv6s73dlttl0
-Bell fidelity: 0.967
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d98e3nt2su3c739j61cg
-Bell fidelity: 0.95575
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main 7aa91f5] Calib Data Update 2026-07-10 07:13:36
+[main 93e5228] Calib Data Update 2026-07-17 04:04:07
  3 files changed, 491 insertions(+)
 Already up to date.
 
 Using backend: ibm_marrakesh
-Job ID: d98epqgtcv6s73dm1st0
-Bell fidelity: 0.977
+Job ID: d9d2eqkinv1c73aoflu0
+Bell fidelity: 0.98475
 
 Using backend: ibm_kingston
-Job ID: d98eput2su3c739j6qf0
-Bell fidelity: 0.96525
+Job ID: d9d2ju2neu4c739mloqg
+Bell fidelity: 0.963
   Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
 
 Using backend: ibm_fez
-Job ID: d98er0d2su3c739j6sig
-Bell fidelity: 0.9515
+Job ID: d9d46o9htsac739ch0eg
+Bell fidelity: 0.94675
   Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
-Updating 200890d..f975bfa
-Fast-forward
- routing/demo.py                 |  61 ++++++++----
- routing/router.py               | 214 ++++++++++++++++++++++++++++------------
- rsrcs/routing_visualization.png | Bin 192485 -> 192456 bytes
- 3 files changed, 196 insertions(+), 79 deletions(-)
-
-Using backend: ibm_marrakesh
-Job ID: d98lqr52su3c739jf0mg
-Bell fidelity: 0.97525
-
-Using backend: ibm_kingston
-Job ID: d98mt4gtcv6s73dmbe00
-Bell fidelity: 0.96325
-  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
-
-Using backend: ibm_fez
-Job ID: d98mtaotcv6s73dmbe80
-Bell fidelity: 0.94875
-  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
-
-Appended to dataset.
-Saved: data/quantum_research_dataset.csv
-Rows added: 466
-[main 0310478] Calib Data Update 2026-07-10 17:17:24
- 4 files changed, 495 insertions(+)
- delete mode 100644 data/.cron.err.log.swp
+[main cfaff60] Calib Data Update 2026-07-17 09:59:55
+ 3 files changed, 491 insertions(+)
 Already up to date.
 
 Using backend: ibm_marrakesh
-Job ID: d98pba2f47jc73a8775g
-Bell fidelity: 0.7865
+Job ID: d9d5vaqneu4c739mpvn0
+Bell fidelity: 0.983
 
 Using backend: ibm_kingston
-Job ID: d98pbesqp3as739t8ctg
-Bell fidelity: 0.9665
+Job ID: d9d6ji4inv1c73aokrug
+Bell fidelity: 0.9635
   Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
 
 Using backend: ibm_fez
-Job ID: d98pbrqf47jc73a877vg
+Job ID: d9d6vo1htsac739ckc5g
+Bell fidelity: 0.94975
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 91bc79b] Calib Data Update 2026-07-17 13:11:54
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9d9fqaneu4c739mubc0
+Bell fidelity: 0.97975
+
+Using backend: ibm_kingston
+Job ID: d9d9m1aneu4c739muj9g
+Bell fidelity: 0.96725
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9d9urkjeosc73fh8rug
+Bell fidelity: 0.95025
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 661478a] Calib Data Update 2026-07-17 16:32:43
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9dd0b4inv1c73aot3mg
+Bell fidelity: 0.98025
+
+Using backend: ibm_kingston
+Job ID: d9dd0lkinv1c73aot43g
+Bell fidelity: 0.961
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9de4nkjeosc73fhej80
 Bell fidelity: 0.955
   Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
 
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
-[main 47872db] Calib Data Update 2026-07-10 20:02:01
- 3 files changed, 492 insertions(+)
+[main 2b24deb] Calib Data Update 2026-07-17 21:18:15
+ 3 files changed, 491 insertions(+)
 Already up to date.
 
 Using backend: ibm_marrakesh
-Job ID: d98srq0tcv6s73dmhoog
-Bell fidelity: 0.8185
+Job ID: d9dggraneu4c739n86f0
+Bell fidelity: 0.9845
 
 Using backend: ibm_kingston
-Job ID: d98srucqp3as739tbvtg
-Bell fidelity: 0.95975
+Job ID: d9dgj3sjeosc73fhi91g
+Bell fidelity: 0.96375
   Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
 
 Using backend: ibm_fez
-Job ID: d98ss3af47jc73a8aqb0
-Bell fidelity: 0.9555
+Job ID: d9dhdqkinv1c73ap3fqg
+Bell fidelity: 0.945
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main f5f8249] Calib Data Update 2026-07-18 01:02:29
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9dk1bcinv1c73ap6i4g
+Bell fidelity: 0.9835
+
+Using backend: ibm_kingston
+Job ID: d9dk2maneu4c739ncq5g
+Bell fidelity: 0.9685
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9dkamcjeosc73fhn3ug
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9dnhs2neu4c739ngo7g
+Bell fidelity: 0.98225
+
+Using backend: ibm_kingston
+Job ID: d9dnhv4jeosc73fhqnbg
+Bell fidelity: 0.9635
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9dnlqsinv1c73apait0
+Bell fidelity: 0.94025
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 6e5d00b] Calib Data Update 2026-07-18 08:57:28
+ 3 files changed, 506 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9dr2akjeosc73fhumr0
+Bell fidelity: 0.97575
+
+Using backend: ibm_kingston
+Job ID: d9dr2dqneu4c739nknf0
+Bell fidelity: 0.9665
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9dr2h1htsac739ddsgg
+Bell fidelity: 0.95
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 55f32ab] Calib Data Update 2026-07-18 12:01:04
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9duiqsjeosc73fi38u0
+Bell fidelity: 0.987
+
+Using backend: ibm_kingston
+Job ID: d9dukn9htsac739dihu0
+Bell fidelity: 0.96225
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9dukpkinv1c73apirlg
+Bell fidelity: 0.95
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 138f7c7] Calib Data Update 2026-07-18 16:04:47
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9e23akjeosc73fi890g
+Bell fidelity: 0.98625
+
+Using backend: ibm_kingston
+Job ID: d9e23daneu4c739nu69g
+Bell fidelity: 0.95875
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9e29lqneu4c739nud2g
+Bell fidelity: 0.94725
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 53ec3bb] Calib Data Update 2026-07-18 20:14:09
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9e5jskjeosc73fic6b0
+Bell fidelity: 0.9875
+
+Using backend: ibm_kingston
+Job ID: d9e5jv4inv1c73aprfeg
+Bell fidelity: 0.95375
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9e5k1hhtsac739dr9vg
+Bell fidelity: 0.946
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main fa7f886] Calib Data Update 2026-07-19 00:01:03
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9e94asjeosc73figq60
+Bell fidelity: 0.98375
+
+Using backend: ibm_kingston
+Job ID: d9e94d9htsac739dvt1g
+Bell fidelity: 0.96925
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9e96n9htsac739dvvi0
+Bell fidelity: 0.949
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 9c438df] Calib Data Update 2026-07-19 04:05:46
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9eckrhhtsac739e3m30
+Bell fidelity: 0.9845
+
+Using backend: ibm_kingston
+Job ID: d9ecm2phtsac739e3nbg
+Bell fidelity: 0.96375
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9ecm59htsac739e3nfg
+Bell fidelity: 0.9515
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 3c68f3c] Calib Data Update 2026-07-19 08:03:52
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9eg5bphtsac739e7f10
+Bell fidelity: 0.985
+
+Using backend: ibm_kingston
+Job ID: d9eg7l4jeosc73fiofgg
+Bell fidelity: 0.96425
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9eg7nhhtsac739e7hmg
+Bell fidelity: 0.95075
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 9e4dec2] Calib Data Update 2026-07-19 12:08:41
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ejlqsjeosc73fis290
+Bell fidelity: 0.98025
+
+Using backend: ibm_kingston
+Job ID: d9ejotkjeosc73fis61g
+Bell fidelity: 0.97225
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9ejsb4jeosc73fis9m0
+Bell fidelity: 0.9465
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 89f4fa5] Calib Data Update 2026-07-19 16:16:02
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9en6aaneu4c739ol45g
+Bell fidelity: 0.9805
+
+Using backend: ibm_kingston
+Job ID: d9en6e2neu4c739ol4ag
+Bell fidelity: 0.9285
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9en6gqneu4c739ol4e0
+Bell fidelity: 0.9535
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 5153ef1] Calib Data Update 2026-07-19 20:01:00
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9eqmrcjeosc73fj3s3g
+Bell fidelity: 0.991
+
+Using backend: ibm_kingston
+Job ID: d9eqmukinv1c73aqi8u0
+Bell fidelity: 0.9515
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9eqn1cjeosc73fj3sa0
+Bell fidelity: 0.89175
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 5f04ba5] Calib Data Update 2026-07-20 00:01:04
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9eu7acjeosc73fj8gug
+Bell fidelity: 0.98775
+
+Using backend: ibm_kingston
+Job ID: d9eu7iineu4c739oti00
+Bell fidelity: 0.96025
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9eu7l1htsac739enj5g
+Bell fidelity: 0.94875
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+[main 9c37b02] Calib Data Update 2026-07-20 04:01:17
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9f1nqkjeosc73fjcf40
+Bell fidelity: 0.9815
+
+Using backend: ibm_kingston
+Job ID: d9f1nu4jeosc73fjcf80
+Bell fidelity: 0.965
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9f1o0kjeosc73fjcfb0
+Bell fidelity: 0.9485
   Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
 
 Appended to dataset.
