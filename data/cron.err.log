@@ -185,3 +185,45 @@ To https://github.com/soumil-voona/SciFair2026-27.git
    5f04ba5..9c37b02  main -> main
 From https://github.com/soumil-voona/SciFair2026-27
  * branch            main       -> FETCH_HEAD
+To https://github.com/soumil-voona/SciFair2026-27.git
+   9c37b02..6298c9e  main -> main
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+fatal: unable to access 'https://github.com/soumil-voona/SciFair2026-27.git/': Error in the HTTP2 framing layer
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Max retries exceeded with url: /identity/token (Caused by SSLError(SSLError(5, '[SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2649)')))
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Max retries exceeded with url: /identity/token (Caused by SSLError(SSLError(5, '[SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2649)')))
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Max retries exceeded with url: /identity/token (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Max retries exceeded with url: /identity/token (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_kingston currently has a status of maintenance.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+   6298c9e..a1a106c  main       -> origin/main
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_kingston currently has a status of maintenance.
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Max retries exceeded with url: /identity/token (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/api/auth.py:92: UserWarning: Unable to retrieve IBM Cloud access token. API Key will be used instead. HTTPSConnectionPool(host='iam.cloud.ibm.com', port=443): Max retries exceeded with url: /identity/token (Caused by NameResolutionError("HTTPSConnection(host='iam.cloud.ibm.com', port=443): Failed to resolve 'iam.cloud.ibm.com' ([Errno -3] Temporary failure in name resolution)"))
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD

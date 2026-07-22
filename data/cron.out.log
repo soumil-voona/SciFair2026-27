@@ -762,3 +762,131 @@ Bell fidelity: 0.9485
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 6298c9e] Calib Data Update 2026-07-20 08:01:01
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9f58acjeosc73fjga5g
+Bell fidelity: 0.9755
+
+Using backend: ibm_kingston
+Job ID: d9f5fv4jeosc73fjgikg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9f8or1htsac739f3b50
+Bell fidelity: 0.984
+
+Using backend: ibm_kingston
+Job ID: d9f8otkinv1c73ar1q2g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9fc9csjeosc73fjohkg
+Bell fidelity: 0.97875
+
+Using backend: ibm_kingston
+Job ID: d9fc9f4jeosc73fjohng
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9fjac4inv1c73arete0
+Bell fidelity: 0.98325
+
+Using backend: ibm_kingston
+Job ID: d9fjae9htsac739fh8c0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9fmqr9htsac739floa0
+Bell fidelity: 0.9845
+
+Using backend: ibm_kingston
+Job ID: d9fmqtsinv1c73arj2sg
+Updating 6298c9e..a1a106c
+Fast-forward
+ backend_features.csv                        |  97 ----
+ ml-model/l2_weighted_mitigation.py          | 769 ++++++++++++++++++++++++++++
+ ml-model/test_demo_predictions.py           |  34 ++
+ ml-model/test_mlp_weights.py                |  20 +
+ ml-model/test_models.py                     |  38 ++
+ ml-model/test_ridge.py                      |  19 +
+ routing/demo.py                             | 146 ++++--
+ routing/rsrcs/routing_visualization.png     | Bin 0 -> 192456 bytes
+ routing/test_demo_inputs.py                 |  38 ++
+ routing/update_l2.py                        |  91 ++++
+ rsrcs/l2_feature_importance_weights.csv     |   5 +
+ rsrcs/l2_feature_importance_weights.png     | Bin 0 -> 91063 bytes
+ rsrcs/l2_model_cv_comparison.png            | Bin 0 -> 103755 bytes
+ rsrcs/l2_model_cv_results.csv               |   4 +
+ rsrcs/l2_prediction_vs_actual.png           | Bin 0 -> 473127 bytes
+ rsrcs/l2_real_circuit_benchmark.png         | Bin 0 -> 128295 bytes
+ rsrcs/l2_real_circuit_benchmark_results.csv | 241 +++++++++
+ rsrcs/l2_weighted_benchmark_results.csv     |   4 +
+ rsrcs/l2_weighted_vs_uniform_benchmark.png  | Bin 0 -> 126943 bytes
+ scratch.py                                  |  18 +
+ test_coef.py                                |  16 +
+ 21 files changed, 1410 insertions(+), 130 deletions(-)
+ delete mode 100644 backend_features.csv
+ create mode 100644 ml-model/l2_weighted_mitigation.py
+ create mode 100644 ml-model/test_demo_predictions.py
+ create mode 100644 ml-model/test_mlp_weights.py
+ create mode 100644 ml-model/test_models.py
+ create mode 100644 ml-model/test_ridge.py
+ create mode 100644 routing/rsrcs/routing_visualization.png
+ create mode 100644 routing/test_demo_inputs.py
+ create mode 100644 routing/update_l2.py
+ create mode 100644 rsrcs/l2_feature_importance_weights.csv
+ create mode 100644 rsrcs/l2_feature_importance_weights.png
+ create mode 100644 rsrcs/l2_model_cv_comparison.png
+ create mode 100644 rsrcs/l2_model_cv_results.csv
+ create mode 100644 rsrcs/l2_prediction_vs_actual.png
+ create mode 100644 rsrcs/l2_real_circuit_benchmark.png
+ create mode 100644 rsrcs/l2_real_circuit_benchmark_results.csv
+ create mode 100644 rsrcs/l2_weighted_benchmark_results.csv
+ create mode 100644 rsrcs/l2_weighted_vs_uniform_benchmark.png
+ create mode 100644 scratch.py
+ create mode 100644 test_coef.py
+
+Using backend: ibm_marrakesh
+Job ID: d9fqbcsinv1c73arn8ig
+Bell fidelity: 0.972
+
+Using backend: ibm_kingston
+Job ID: d9fqbfcjeosc73fkau6g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9g1cbcjeosc73fkjn60
+Bell fidelity: 0.97875
+
+Using backend: ibm_kingston
+Job ID: d9g1ch9htsac739g2vdg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9g4ss2neu4c739qbalg
+Bell fidelity: 0.98475
+
+Using backend: ibm_kingston
+Job ID: d9g4suphtsac739g75jg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9g8dccjeosc73fksk0g
+Bell fidelity: 0.96525
+
+Using backend: ibm_kingston
+Job ID: d9g8dfcinv1c73as87pg
+Bell fidelity: 0.972
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9gbgb1htsac739gfqe0
+Bell fidelity: 0.93725
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
