@@ -969,3 +969,20 @@ Bell fidelity: 0.97075
 Using backend: ibm_fez
 Job ID: d9gn2tjsbqfc73eota70
 Already up to date.
+[main e095f8c] Calib Data Update 2026-07-23 00:04:39
+ 2 files changed, 161 insertions(+)
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Skipping backend ibm_marrakesh due to error: 'Failed to run program: "HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs (Caused by ResponseError(\'too many 500 error responses\'))"'
+
+Using backend: ibm_kingston
+Skipping backend ibm_kingston due to error: 'Failed to run program: "HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs (Caused by ResponseError(\'too many 500 error responses\'))"'
+
+Using backend: ibm_fez
+Skipping backend ibm_fez due to error: 'Failed to run program: "HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs (Caused by ResponseError(\'too many 500 error responses\'))"'
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 0
