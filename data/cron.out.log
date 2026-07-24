@@ -986,3 +986,40 @@ Skipping backend ibm_fez due to error: 'Failed to run program: "HTTPSConnectionP
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 0
+[main 818eb25] Calib Data Update 2026-07-23 08:03:26
+ 2 files changed, 23 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9h4habsbqfc73epijr0
+Bell fidelity: 0.98475
+
+Using backend: ibm_kingston
+Job ID: d9h580shonhs73acj7rg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9h81rkhonhs73acmrdg
+Bell fidelity: 0.9865
+
+Using backend: ibm_kingston
+Job ID: d9h89nggk0ls73f2l16g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9hbifchonhs73acqufg
+Bell fidelity: 0.98825
+
+Using backend: ibm_kingston
+Job ID: d9hbnnl0k0jc738hvio0
+Bell fidelity: 0.9775
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9hcmfchonhs73acs5qg
+Bell fidelity: 0.9435
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
