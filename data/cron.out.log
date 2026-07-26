@@ -1023,3 +1023,97 @@ Bell fidelity: 0.9435
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main ea491a7] Calib Data Update 2026-07-23 22:25:13
+ 3 files changed, 513 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9hf2qkhonhs73acuuk0
+Bell fidelity: 0.98475
+
+Using backend: ibm_kingston
+Job ID: d9hgkgt0k0jc738i5g3g
+Bell fidelity: 0.9615
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9hgknshonhs73ad136g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9hijbjsbqfc73eq48sg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9hm3rbsbqfc73eq93f0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9hpkcd0k0jc738iiug0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ht4rjsbqfc73eqkffg
+Bell fidelity: 0.9655
+
+Using backend: ibm_kingston
+Job ID: d9i04a0gk0ls73f3m4i0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9i0lbl0k0jc738it6i0
+Bell fidelity: 0.98325
+
+Using backend: ibm_kingston
+Job ID: d9i0ldshonhs73adosjg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9i45sogk0ls73f3s6dg
+Bell fidelity: 0.95075
+
+Using backend: ibm_kingston
+Job ID: d9i46ishonhs73aduarg
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ib6rjsbqfc73er8bg0
+Bell fidelity: 0.981
+
+Using backend: ibm_kingston
+Job ID: d9ib7s4honhs73ae7vbg
+Bell fidelity: 0.9695
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9ib8ushonhs73ae80k0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ienc50k0jc738jgp00
+Bell fidelity: 0.9855
+
+Using backend: ibm_kingston
+Job ID: d9iepa8gk0ls73f4algg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ii7t8ii2cc73edk3p0
+Bell fidelity: 0.98175
+
+Using backend: ibm_kingston
+Job ID: d9iimrqbr2fc73e4p1fg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ip8ribr2fc73e516ig
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ispbrjf64c739g0udg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9j09sabr2fc73e59vb0
+Already up to date.
