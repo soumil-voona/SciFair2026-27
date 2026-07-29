@@ -1117,3 +1117,111 @@ Already up to date.
 Using backend: ibm_marrakesh
 Job ID: d9j09sabr2fc73e59vb0
 Already up to date.
+[main e9e4e6e] Calib Data Update 2026-07-26 12:03:30
+ 2 files changed, 266 insertions(+)
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9jarb8ii2cc73eei470
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9jebribr2fc73e5qgog
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9jhsc0ii2cc73eert1g
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9jotaqbr2fc73e6au00
+Bell fidelity: 0.901
+
+Using backend: ibm_kingston
+Job ID: d9jotjjhdfks73cil6t0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9jsdroii2cc73efb4gg
+Bell fidelity: 0.98525
+
+Using backend: ibm_kingston
+Job ID: d9jsf9jjf64c739haq1g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9jvufjhdfks73citvp0
+Bell fidelity: 0.9835
+
+Using backend: ibm_kingston
+Job ID: d9jvusjjf64c739heqm0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9k3et0ii2cc73efjrc0
+Bell fidelity: 0.9845
+
+Using backend: ibm_kingston
+Job ID: d9k3f80ii2cc73efjrpg
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9kafs3jf64c739hu6n0
+Bell fidelity: 0.97925
+
+Using backend: ibm_kingston
+Job ID: d9kag63jf64c739hu76g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ke0boii2cc73eg2kqg
+Bell fidelity: 0.9845
+
+Using backend: ibm_kingston
+Job ID: d9ke138ii2cc73eg2lk0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9khgsgii2cc73eg777g
+Bell fidelity: 0.98375
+
+Using backend: ibm_kingston
+Job ID: d9khhaabr2fc73e7cd2g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9kl1bqbr2fc73e7grvg
+Bell fidelity: 0.983
+
+Using backend: ibm_kingston
+Job ID: d9kl1k3jf64c739ibqg0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9kohrjhdfks73cjusgg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ks2boii2cc73egks40
+Bell fidelity: 0.985
+
+Using backend: ibm_kingston
+Job ID: d9ks65gii2cc73egl200
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9kvirqbr2fc73e7vi50
+Bell fidelity: 0.9495
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9l03jjhdfks73ck9t10
+Bell fidelity: 0.952
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466

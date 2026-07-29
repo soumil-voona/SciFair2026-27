@@ -572,3 +572,45 @@ Traceback (most recent call last):
     ...<2 lines>...
     ) from ex
 qiskit_ibm_runtime.accounts.exceptions.InvalidAccountError: 'Unable to retrieve instances. Please check that you are using a valid API token.'
+To https://github.com/soumil-voona/SciFair2026-27.git
+   ea491a7..e9e4e6e  main -> main
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F500dcd4d536d4917a38ce9042253cffa%3A34791c8c-dfed-4f0a-ab65-4c96941a7a28%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F500dcd4d536d4917a38ce9042253cffa%3A34791c8c-dfed-4f0a-ab65-4c96941a7a28%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F500dcd4d536d4917a38ce9042253cffa%3A34791c8c-dfed-4f0a-ab65-4c96941a7a28%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
