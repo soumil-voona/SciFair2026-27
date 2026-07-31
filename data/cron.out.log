@@ -1326,3 +1326,54 @@ Bell fidelity: 0.95525
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 6cf666a] Calib Data Update 2026-07-30 01:15:31
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9lh5arjf64c739jhieg
+Bell fidelity: 0.738
+
+Using backend: ibm_kingston
+Job ID: d9lh6qgii2cc73ehgk90
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9lkls3hdfks73cl4qmg
+Bell fidelity: 0.987
+
+Using backend: ibm_kingston
+Job ID: d9lknsrjf64c739jmeu0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9lo6dabr2fc73e8vkm0
+Bell fidelity: 0.97225
+
+Using backend: ibm_kingston
+Job ID: d9loa4oii2cc73ehpk9g
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9lv7cfbupns73e82bg0
+Bell fidelity: 0.983
+
+Using backend: ibm_kingston
+Job ID: d9lv987urbec73e55kfg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9m2nu7urbec73e59hg0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9m68cnurbec73e5e6c0
+Already up to date.
+Skipping backend ibm_marrakesh due to error: 'HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs/d9m2nu7urbec73e59hg0?exclude_params=true (Caused by NameResolutionError("HTTPSConnection(host=\'quantum.cloud.ibm.com\', port=443): Failed to resolve \'quantum.cloud.ibm.com\' ([Errno -3] Temporary failure in name resolution)"))'
+Skipping backend ibm_kingston due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
+Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 0

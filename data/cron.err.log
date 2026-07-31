@@ -632,3 +632,25 @@ To https://github.com/soumil-voona/SciFair2026-27.git
    cd957dd..74253eb  main -> main
 From https://github.com/soumil-voona/SciFair2026-27
  * branch            main       -> FETCH_HEAD
+To https://github.com/soumil-voona/SciFair2026-27.git
+   74253eb..6cf666a  main -> main
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1013: UserWarning: The backend ibm_marrakesh currently has a status of maintenance.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-31 08:08:22,833: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/1059aa168fb5403f99b7cb0495887b0a:392358b5-d8cc-4730-bea9-905002aef1ea::
+qiskit_runtime_service._discover_backends_from_instance:WARNING:2026-07-31 08:12:01,118: Invalid instance crn:v1:bluemix:public:quantum-computing:us-east:a/1059aa168fb5403f99b7cb0495887b0a:392358b5-d8cc-4730-bea9-905002aef1ea::
