@@ -1377,3 +1377,39 @@ Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn m
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 0
+[main 49e7192] Calib Data Update 2026-07-31 08:12:52
+ 2 files changed, 73 insertions(+)
+
+Using backend: ibm_marrakesh
+Job ID: d9m9upvbupns73e8fmbg
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9mdbr6h4e6s738v2pfg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9mgpsnbupns73e8pu5g
+Bell fidelity: 0.98025
+
+Using backend: ibm_kingston
+Bell fidelity: 0.9815
+
+Using backend: ibm_kingston
+Job ID: d9mh04furbec73e5te90
+Job ID: d9mh04uh4e6s738v8g4g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9mkad7bupns73e8tnng
+Bell fidelity: 0.9855
+
+Using backend: ibm_kingston
+Job ID: d9mkc8nurbec73e610k0
+Skipping backend ibm_kingston due to error: 'HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs/d9mkc8nurbec73e610k0?exclude_params=true (Caused by NameResolutionError("HTTPSConnection(host=\'quantum.cloud.ibm.com\', port=443): Failed to resolve \'quantum.cloud.ibm.com\' ([Errno -3] Temporary failure in name resolution)"))'
+Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 156
