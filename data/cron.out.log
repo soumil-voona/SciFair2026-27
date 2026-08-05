@@ -1634,3 +1634,99 @@ Bell fidelity: 0.952
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 9bbd700] Calib Data Update 2026-08-03 04:01:42
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9o91rjvt76s73cpppc0
+Bell fidelity: 0.971
+
+Using backend: ibm_kingston
+Job ID: d9o91tu44aac73f4vvdg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ocibtoh1qc73bboimg
+Bell fidelity: 0.965
+
+Using backend: ibm_kingston
+Job ID: d9ocj2loh1qc73bbojp0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9og2te44aac73f58eug
+Bell fidelity: 0.979
+
+Using backend: ibm_kingston
+Job ID: d9og2vna5u8s73e2n0g0
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9on3sfa5u8s73e31nb0
+Bell fidelity: 0.9875
+
+Using backend: ibm_kingston
+Job ID: d9on49na5u8s73e31o70
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9oqkce44aac73f5oqeg
+Bell fidelity: 0.98725
+
+Using backend: ibm_kingston
+Job ID: d9oqll5oh1qc73bcdil0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ou4sloh1qc73bchq20
+Bell fidelity: 0.9825
+
+Using backend: ibm_kingston
+Job ID: d9out4va5u8s73e3cl60
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9p55sjbvhrs73a267h0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9p8mcl7skus73ckkvdg
+Bell fidelity: 0.98325
+
+Using backend: ibm_kingston
+Job ID: d9p8o9u28h6s739r0be0
+Bell fidelity: 0.9845
+
+Using backend: ibm_kingston
+Job ID: d9p8q8cpcc1s73a7bnpg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9pc6te28h6s739r4f90
+Bell fidelity: 0.985
+
+Using backend: ibm_kingston
+Job ID: d9pc7o628h6s739r4g6g
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9pj7sm28h6s739rd5i0
+Bell fidelity: 0.98225
+
+Using backend: ibm_kingston
+Job ID: d9pl6kd7skus73cl52lg
+Bell fidelity: 0.96125
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9plc44pcc1s73a7rm10
+Bell fidelity: 0.9475
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
