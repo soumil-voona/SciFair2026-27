@@ -2120,3 +2120,162 @@ Bell fidelity: 0.94925
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 679e1a7] Calib Data Update 2026-08-08 20:22:00
+ 3 files changed, 491 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9s0iqvpemts73ct5ps0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9s43bhdsedc73ahbh30
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9s7k2npemts73ctdm90
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9sb4cftfhrs73dsiqr0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9sekrpdsedc73ahmb30
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9si5cpdsedc73ahq5mg
+Bell fidelity: 0.941
+
+Using backend: ibm_kingston
+Job ID: d9sils9dsedc73ahqo30
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9sp6bntfhrs73dt2gp0
+Bell fidelity: 0.9785
+
+Using backend: ibm_kingston
+Job ID: d9sslrnpemts73cu4bg0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9ssmrpdsedc73ai5qbg
+Bell fidelity: 0.97925
+
+Using backend: ibm_kingston
+Job ID: d9ssmvopdb6s73e6ed6g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9t07d7pemts73cu87f0
+Bell fidelity: 0.97975
+
+Using backend: ibm_kingston
+Job ID: d9t097hdsedc73ai9nn0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9t78cnpemts73cuh9f0
+Bell fidelity: 0.979
+
+Using backend: ibm_kingston
+Job ID: d9t7bthdsedc73aiiol0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9taos7tfhrs73dtna60
+Bell fidelity: 0.98025
+
+Using backend: ibm_kingston
+Job ID: d9tbf5gpdb6s73e70ob0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9te9cvpemts73cuq8ug
+Bell fidelity: 0.976
+
+Using backend: ibm_kingston
+Job ID: d9te9uopdb6s73e74adg
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9tlac7tfhrs73du4j20
+Bell fidelity: 0.965
+
+Using backend: ibm_kingston
+Job ID: d9tlaentfhrs73du4j4g
+Bell fidelity: 0.9705
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9toobou5hac73ag998g
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9toqs498n5s7391tnbg
+Bell fidelity: 0.96225
+
+Using backend: ibm_kingston
+Job ID: d9toqv0u5hac73ag9c3g
+Bell fidelity: 0.95175
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9tor1d35hes73fj02hg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9tsbd498n5s73921rcg
+Bell fidelity: 0.97675
+
+Using backend: ibm_kingston
+Job ID: d9tsv1343mgs73es69dg
+Bell fidelity: 0.94575
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9tsv3b43mgs73es69gg
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9u3cbou5hac73agmh30
+Bell fidelity: 0.9505
+
+Using backend: ibm_kingston
+Job ID: d9u3d90u5hac73agmid0
+Bell fidelity: 0.958
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9u45rd35hes73fje640
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9u6ss535hes73fjhs7g
+Bell fidelity: 0.9455
+
+Using backend: ibm_kingston
+Job ID: d9u6sur43mgs73esj8s0
+Bell fidelity: 0.95925
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9u773k98n5s7392fve0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9uade498n5s7392jt8g
+Bell fidelity: 0.986
+
+Using backend: ibm_kingston
+Job ID: d9uadgou5hac73agvg8g
+Skipping backend ibm_fez due to error: 'HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs/d9u773k98n5s7392fve0?exclude_params=true (Caused by NameResolutionError("HTTPSConnection(host=\'quantum.cloud.ibm.com\', port=443): Failed to resolve \'quantum.cloud.ibm.com\' ([Errno -3] Temporary failure in name resolution)"))'
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 311
