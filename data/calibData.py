@@ -1,12 +1,19 @@
 import os
+import sys
 import pandas as pd
 from qiskit import QuantumCircuit, transpile
 from qiskit_ibm_runtime import QiskitRuntimeService, Sampler
 
 # --------------------------------------------------
-# Connect to IBM Quantum
+# Connect to IBM Quantum (handle network/auth failures gracefully)
 # --------------------------------------------------
-service = QiskitRuntimeService()
+try:
+    service = QiskitRuntimeService()
+except Exception as e:
+    print("Warning: QiskitRuntimeService unavailable:", e)
+    print("Skipping data collection due to unavailable quantum service.")
+    # Exit without writing files so cron job won't commit empty or partial data
+    sys.exit(0)
 
 backend_names = ["ibm_marrakesh", "ibm_kingston", "ibm_fez"]
 
