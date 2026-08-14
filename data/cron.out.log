@@ -2281,3 +2281,49 @@ Saved: data/quantum_research_dataset.csv
 Rows added: 311
 [main 7206780] Calib Data Update 2026-08-12 15:19:01
  3 files changed, 529 insertions(+)
+[main 1d4518b] Calib Data Update 2026-08-12 15:19:07
+ 1 file changed, 2 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9udtsgu5hac73ah3l00
+Bell fidelity: 0.97675
+
+Using backend: ibm_kingston
+Job ID: d9udtv498n5s7392o2ig
+Bell fidelity: 0.9595
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Bell fidelity: 0.96075
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9uej9t35hes73fjr300
+Job ID: d9uej9ou5hac73ah4cng
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9uhed8u5hac73ah7t5g
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9uofbs98n5s73934ma0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9urvs7o3ppc73ajfke0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9uvgcno3ppc73ajkmug
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: d9v6hbl0vrcc73borlpg
+Bell fidelity: 0.9745
+
+Using backend: ibm_kingston
+Job ID: d9v6hf7o3ppc73ajsti0

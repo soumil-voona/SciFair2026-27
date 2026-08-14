@@ -1016,3 +1016,36 @@ From https://github.com/soumil-voona/SciFair2026-27
 From https://github.com/soumil-voona/SciFair2026-27
  * branch            main       -> FETCH_HEAD
 /home/pi/SciFair2026-27/data/run_collection.sh: line 11: 12148 Killed                  python -u data/calibData.py
+To https://github.com/soumil-voona/SciFair2026-27.git
+   679e1a7..1d4518b  main -> main
+To https://github.com/soumil-voona/SciFair2026-27.git
+ ! [remote rejected] main -> main (cannot lock ref 'refs/heads/main': is at 1d4518b52f4067be8c0d24c1ae6b887b8bfa202f but expected 679e1a74112db6c2b2c42f2e8ffeb85ad6ca9618)
+error: failed to push some refs to 'https://github.com/soumil-voona/SciFair2026-27.git'
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F1059aa168fb5403f99b7cb0495887b0a%3A392358b5-d8cc-4730-bea9-905002aef1ea%3A%3A for more details.
+  warnings.warn(
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F1059aa168fb5403f99b7cb0495887b0a%3A392358b5-d8cc-4730-bea9-905002aef1ea%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F1059aa168fb5403f99b7cb0495887b0a%3A392358b5-d8cc-4730-bea9-905002aef1ea%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F1059aa168fb5403f99b7cb0495887b0a%3A392358b5-d8cc-4730-bea9-905002aef1ea%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F1059aa168fb5403f99b7cb0495887b0a%3A392358b5-d8cc-4730-bea9-905002aef1ea%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+/home/pi/SciFair2026-27/venv/lib/python3.13/site-packages/qiskit_ibm_runtime/qiskit_runtime_service.py:1224: UserWarning: This instance has met its usage limit. Workloads will not run until time ismade available. Check https://quantum.cloud.ibm.com/instances/crn%3Av1%3Abluemix%3Apublic%3Aquantum-computing%3Aus-east%3Aa%2F1059aa168fb5403f99b7cb0495887b0a%3A392358b5-d8cc-4730-bea9-905002aef1ea%3A%3A for more details.
+  warnings.warn(
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
+From https://github.com/soumil-voona/SciFair2026-27
+ * branch            main       -> FETCH_HEAD
