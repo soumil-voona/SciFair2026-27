@@ -2327,3 +2327,93 @@ Bell fidelity: 0.9745
 
 Using backend: ibm_kingston
 Job ID: d9v6hf7o3ppc73ajsti0
+Updating fb96068..c2c49d7
+Fast-forward
+ data/calibData.py      | 11 +++++++++--
+ data/run_collection.sh | 46 +++++++++++++++++++++++++++++++++++++++-------
+ 2 files changed, 48 insertions(+), 9 deletions(-)
+
+Using backend: ibm_marrakesh
+Job ID: d9va1sl0vrcc73bovud0
+
+Using backend: ibm_marrakesh
+Job ID: d9vdidf2sl0c73bloa9g
+Bell fidelity: 0.97775
+
+Using backend: ibm_kingston
+Job ID: d9vdist0vrcc73bp3rpg
+Another collection job is running. Exiting.
+Bell fidelity: 0.97275
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: d9vigf72sl0c73blucmg
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
+Another collection job is running. Exiting.
