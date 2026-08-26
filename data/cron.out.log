@@ -2417,3 +2417,22 @@ Another collection job is running. Exiting.
 Another collection job is running. Exiting.
 Another collection job is running. Exiting.
 Another collection job is running. Exiting.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da775r6sidac73af0ft0
+Bell fidelity: 0.98225
+
+Using backend: ibm_kingston
+Job ID: da776besidac73af0gfg
+Bell fidelity: 0.72925
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: da776um0ukec7382u3m0
+Bell fidelity: 0.95075
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
