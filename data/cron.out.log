@@ -2480,3 +2480,42 @@ Saved: data/quantum_research_dataset.csv
 Rows added: 466
 [main f6c70bc] Calib Data Update 2026-08-26 08:02:14
  3 files changed, 491 insertions(+)
+[main cb6d2ea] Calib Data Update 2026-08-26 12:01:39
+ 2 files changed, 128 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da7l7rs6l22c73dnnv50
+Bell fidelity: 0.9785
+
+Using backend: ibm_kingston
+Job ID: da7lhvjsq5js73bk3u40
+Already up to date.
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da7s8s6sidac73afo9k0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da7vpcm0ukec7383qjj0
+Bell fidelity: 0.9855
+
+Using backend: ibm_kingston
+Job ID: da80ave0ukec7383r9jg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da839t46l22c73do8c3g
+Bell fidelity: 0.92025
+
+Using backend: ibm_kingston
+Job ID: da840qu0ukec7383ve10
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da86qg46l22c73docmog
+Bell fidelity: 0.97875
+
+Using backend: ibm_kingston
+Job ID: da86qjk6l22c73docmvg
