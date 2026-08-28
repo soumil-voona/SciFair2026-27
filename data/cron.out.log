@@ -2519,3 +2519,41 @@ Bell fidelity: 0.97875
 
 Using backend: ibm_kingston
 Job ID: da86qjk6l22c73docmvg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da8cu9pqtnsc73d0ath0
+Bell fidelity: 0.96975
+
+Using backend: ibm_kingston
+Job ID: da8cud9qtnsc73d0atl0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: da8drckjbipc73fdkca0
+Bell fidelity: 0.94275
+
+Using backend: ibm_kingston
+Job ID: da8e1ace74ec73aihl40
+Bell fidelity: 0.75875
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Bell fidelity: 0.76025
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: da8fh3cjbipc73fdm7i0
+Job ID: da8fh3pqtnsc73d0dn20
+Bell fidelity: 0.9495
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+Bell fidelity: 0.941
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
