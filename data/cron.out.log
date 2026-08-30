@@ -3138,3 +3138,30 @@ Bell fidelity: 0.947
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main 334ffaa] Calib Data Update 2026-08-30 08:14:58
+ 2 files changed, 487 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: daa4b2pqtnsc73d27m20
+Bell fidelity: 0.981
+
+Using backend: ibm_kingston
+Job ID: daa4b6ce74ec73akd9lg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: daa63berbfbs73cibfn0
+Bell fidelity: 0.98325
+
+Using backend: ibm_kingston
+Job ID: daa63gce74ec73akf1rg
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: daa7rl4e74ec73akh17g
+Bell fidelity: 0.9825
+
+Using backend: ibm_kingston
+Job ID: daa7romrbfbs73cidf8g
+Already up to date.
