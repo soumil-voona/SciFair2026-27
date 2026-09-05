@@ -3728,3 +3728,22 @@ Using backend: ibm_marrakesh
 Job ID: dadhakjdd5gc73d7b7d0
 [main 598427f] Calib Data Update 2026-09-04 16:01:40
  1 file changed, 45 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dadmjbm42tqs73atksd0
+Bell fidelity: 0.97875
+
+Using backend: ibm_kingston
+Job ID: dadmjel1ierc738l2jmg
+Bell fidelity: 0.71225
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: dadmjkrdd5gc73d7hfh0
+Bell fidelity: 0.95125
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 466
