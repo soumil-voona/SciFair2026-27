@@ -17,3 +17,19 @@ Bell fidelity: 0.947
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 466
+[main c333926] Calib Data Update 2026-09-06 13:08:50
+ 2 files changed, 472 insertions(+), 3810 deletions(-)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: daet8r642tqs73av6860
+Bell fidelity: 0.93675
+
+Using backend: ibm_kingston
+Job ID: daet8u51ierc738mjtc0
+Skipping backend ibm_kingston due to error: 'HTTPSConnectionPool(host=\'quantum.cloud.ibm.com\', port=443): Max retries exceeded with url: /api/v1/jobs/daet8u51ierc738mjtc0?exclude_params=true (Caused by NameResolutionError("HTTPSConnection(host=\'quantum.cloud.ibm.com\', port=443): Failed to resolve \'quantum.cloud.ibm.com\' ([Errno -3] Temporary failure in name resolution)"))'
+Skipping backend ibm_fez due to error: 'No backend matches the criteria. Learn more about available backends here https://quantum.cloud.ibm.com/docs/en/guides/qpu-information#view-your-resources'
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 156
