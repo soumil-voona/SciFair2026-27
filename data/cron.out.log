@@ -993,3 +993,51 @@ Bell fidelity: 0.9395
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 462
+[main 458a77c] Calib Data Update 2026-09-14 10:46:44
+ 2 files changed, 487 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dak2gb39k43c73aht460
+Bell fidelity: 0.98575
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T1' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: dak37gvi3e6s738r01i0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dak60rgmhr3c73e9osrg
+Bell fidelity: 0.9675
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: dak60v7i3e6s738r31mg
+Bell fidelity: 0.747
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Bell fidelity: 0.75625
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: dak7fkgmhr3c73e9qd3g
+Job ID: dak7fl0mhr3c73e9qd4g
+Bell fidelity: 0.9375
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 462
+Bell fidelity: 0.9295
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 462
