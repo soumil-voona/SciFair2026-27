@@ -1141,3 +1141,71 @@ Bell fidelity: 0.94725
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 462
+[main dbc6c51] Calib Data Update 2026-09-15 08:01:07
+ 2 files changed, 487 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: daknjd39k43c73aiq9g0
+Bell fidelity: 0.98225
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: daknjmphvn6c73d00q40
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dakr3rulg97s73c83h20
+Bell fidelity: 0.6955
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: dakrukelg97s73c84nv0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dakukds62pvc739q3mb0
+Bell fidelity: 0.9795
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Bell fidelity: 0.97725
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: dal0b3462pvc739q6d7g
+Job ID: dal0b30t9ckc739ku3sg
+Bell fidelity: 0.72125
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Bell fidelity: 0.7175
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: dal0b9k62pvc739q6di0
+Job ID: dal0b9onf91c73crhnk0
+Skipping backend ibm_fez due to error:Skipping backend ibm_fez due to error:Skipping backend ibm_fez due to error:   "HTTPSConnectionPool(host='quantum.cloud.ibm.com', port=443): Max retries exceeded with url: /api/v1/jobs/dal0b9onf91c73crhnk0?exclude_params=true (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))"
+"HTTPSConnectionPool(host='quantum.cloud.ibm.com', port=443): Max retries exceeded with url: /api/v1/jobs/dakrukelg97s73c84nv0?exclude_params=true (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))"
+"HTTPSConnectionPool(host='quantum.cloud.ibm.com', port=443): Max retries exceeded with url: /api/v1/jobs/dal0b9k62pvc739q6di0?exclude_params=true (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1029)')))"
+
+Appended to dataset.
+Appended to dataset.
+
+Saved:Saved:  data/quantum_research_dataset.csvdata/quantum_research_dataset.csv
+
+Rows added:Rows added:  307307
+
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 307
