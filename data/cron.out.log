@@ -1258,3 +1258,62 @@ Bell fidelity: 0.947
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 462
+[main 408c4fb] Calib Data Update 2026-09-16 05:30:40
+ 2 files changed, 487 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dal95rk62pvc739qkf0g
+Bell fidelity: 0.9765
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: dal9720nf91c73crvr1g
+Bell fidelity: 0.725
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: dal9auulg97s73c8qol0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dalcmcv8gn2s739js4sg
+Bell fidelity: 0.73675
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: dalcmfn8gn2s739js51g
+Bell fidelity: 0.714
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: dalcmr5r85ps73fb9fh0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: dalg6ttr85ps73fbddl0
+Bell fidelity: 0.98525
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: dalg7p8pqrnc73963st0
+Bell fidelity: 0.74525
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: dali640pqrnc73966bgg
+Bell fidelity: 0.94175
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 462
