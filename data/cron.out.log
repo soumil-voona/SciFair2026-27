@@ -4189,3 +4189,28 @@ Already up to date.
 Using backend: ibm_marrakesh
 Job ID: db6a3bclf4us73c51f6g
 Already up to date.
+[main 2d86ef3] Calib Data Update 2026-10-12 08:00:53
+ 1 file changed, 7 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: db6h4bg4qg6s73c4q1vg
+Bell fidelity: 0.96675
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: db6h4eclf4us73c5ca8g
+Bell fidelity: 0.7215
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: db6h4h2mb58s738bqp50
+Bell fidelity: 0.939
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 462
