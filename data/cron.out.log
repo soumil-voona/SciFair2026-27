@@ -4108,3 +4108,52 @@ Bell fidelity: 0.9265
 Appended to dataset.
 Saved: data/quantum_research_dataset.csv
 Rows added: 462
+[main f6b3b7e] Calib Data Update 2026-10-10 12:03:39
+ 2 files changed, 499 insertions(+)
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: db5aerkvf2bc73cvkmlg
+Bell fidelity: 0.97675
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: db5aq1kvf2bc73cvl740
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: db5dvc4lf4us73c3tspg
+Bell fidelity: 0.964
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: db5fnu4lf4us73c3vqu0
+Already up to date.
+
+Using backend: ibm_marrakesh
+Job ID: db632c4lf4us73c4o0p0
+Bell fidelity: 0.97875
+  Warning: Skipping qubit 82 data due to error: "Couldn't find the property 'T2' for qubit 82."
+  Warning: Skipping qubit 94 data due to error: "Couldn't find the property 'T1' for qubit 94."
+  Warning: Skipping qubit 113 data due to error: "Couldn't find the property 'T2' for qubit 113."
+  Warning: Skipping qubit 130 data due to error: "Couldn't find the property 'T1' for qubit 130."
+
+Using backend: ibm_kingston
+Job ID: db632esvf2bc73d0jkj0
+Bell fidelity: 0.72525
+  Warning: Skipping qubit 146 data due to error: "Couldn't find the property 'T1' for qubit 146."
+
+Using backend: ibm_fez
+Job ID: db632hkvf2bc73d0jkm0
+Bell fidelity: 0.93675
+  Warning: Skipping qubit 72 data due to error: "Couldn't find the property 'T2' for qubit 72."
+
+Appended to dataset.
+Saved: data/quantum_research_dataset.csv
+Rows added: 462
