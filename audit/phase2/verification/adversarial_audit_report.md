@@ -1,5 +1,12 @@
 # SciFair Phase 2.1 — Adversarial Audit Report of Corrected Pilot
 
+> [!NOTE]
+> **ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS**
+> This document is a historical working audit record preserved for reproducibility and audit provenance.
+> It contains discussions of unverified claims, intermediate hypotheses, and retrospective forensic analyses.
+> Official, presentation-ready scientific findings and ISEF project conclusions are maintained exclusively in
+> `SCIENTIFIC_STATUS.md`, `JUDGE_REPORT.md`, `METHODS_LIMITATIONS.md`, and `REPRODUCTION.md`.
+
 **Document Location:** `audit/phase2/verification/adversarial_audit_report.md`  
 **Auditor:** Independent Quantum Researcher & Skeptical ISEF Judge  
 **Audit Target:** All Phase 2 files and outputs in `audit/phase2/`  

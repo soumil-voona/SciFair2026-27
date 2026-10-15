@@ -111,5 +111,5 @@ Strategy             │ Calib Routing       │ Calib Routing             │
    $$\theta_{\text{Interaction}} = \left( \bar{Y}_{1,1} - \bar{Y}_{2,1} \right) - \left( \bar{Y}_{1,2} - \bar{Y}_{2,2} \right)$$
 
 **Hypothesis Decision Rules:**
-- If $\theta_{\text{Placement}} > 0$ with $p < 0.01$ and $\theta_{\text{Routing}} \approx 0$, then placement causality is empirically confirmed.
+- If $\theta_{\text{Placement}} > 0$ with $p < 0.01$ and $\theta_{\text{Routing}} \approx 0$, then placement causality is empirically supported.
 - If $\theta_{\text{Interaction}} > 0$, calibration-aware routing is beneficial *only* when constrained to degraded topologies.

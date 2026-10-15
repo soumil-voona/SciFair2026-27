@@ -140,70 +140,84 @@ class ForecastingPipeline:
         """
         Runs the leakage-free evaluation of LOCF Persistence vs. Ridge AR(3) vs. Historical Mean.
         Imputers and scalers are fitted EXCLUSIVELY on training partition.
+        Stratified by backend (and also includes overall pooled backend for macro reference).
         """
         train_df, val_df, test_df = self.partition_snapshots_chronologically(df)
 
         results = []
+        backends = list(df["backend"].unique())
+        evaluation_groups = [("ALL_POOLED", train_df, test_df)] + [
+            (b, train_df[train_df["backend"] == b].copy(), test_df[test_df["backend"] == b].copy())
+            for b in backends
+        ]
 
-        for target in target_metrics:
-            # Fit training-partition baseline statistics
-            train_mean = train_df[target].dropna().mean()
+        for backend_name, tr_sub, te_sub in evaluation_groups:
+            if len(tr_sub) == 0 or len(te_sub) == 0:
+                continue
 
-            for h in self.horizons:
-                # Build train targets and test targets
-                df_train_pairs = self.create_longitudinal_targets(train_df, target, horizon=h)
-                df_test_pairs = self.create_longitudinal_targets(test_df, target, horizon=h)
+            for target in target_metrics:
+                # Fit training-partition baseline statistics
+                train_mean = tr_sub[target].dropna().mean()
 
-                if len(df_test_pairs) == 0:
-                    continue
+                for h in self.horizons:
+                    # Build train targets and test targets
+                    df_train_pairs = self.create_longitudinal_targets(tr_sub, target, horizon=h)
+                    df_test_pairs = self.create_longitudinal_targets(te_sub, target, horizon=h)
 
-                # Drop NaNs
-                train_clean = df_train_pairs.dropna(subset=["lag_0", "lag_1", "lag_2", "y_true"]).copy()
-                test_clean = df_test_pairs.dropna(subset=["lag_0", "lag_1", "lag_2", "y_true"]).copy()
+                    if len(df_test_pairs) == 0 or len(df_train_pairs) == 0:
+                        continue
 
-                X_train = train_clean[["lag_0", "lag_1", "lag_2"]].values
-                y_train = train_clean["y_true"].values
-                X_test = test_clean[["lag_0", "lag_1", "lag_2"]].values
-                y_test = test_clean["y_true"].values
+                    # Drop NaNs
+                    train_clean = df_train_pairs.dropna(subset=["lag_0", "lag_1", "lag_2", "y_true"]).copy()
+                    test_clean = df_test_pairs.dropna(subset=["lag_0", "lag_1", "lag_2", "y_true"]).copy()
 
-                # Fit scaler strictly on training features
-                scaler = StandardScaler()
-                X_train_scaled = scaler.fit_transform(X_train)
-                X_test_scaled = scaler.transform(X_test)
+                    if len(train_clean) == 0 or len(test_clean) == 0:
+                        continue
 
-                # Fit Ridge AR(3) strictly on train
-                model_ridge = Ridge(alpha=1.0)
-                model_ridge.fit(X_train_scaled, y_train)
-                y_pred_ridge = model_ridge.predict(X_test_scaled)
+                    X_train = train_clean[["lag_0", "lag_1", "lag_2"]].values
+                    y_train = train_clean["y_true"].values
+                    X_test = test_clean[["lag_0", "lag_1", "lag_2"]].values
+                    y_test = test_clean["y_true"].values
 
-                # Baselines
-                y_locf = test_clean["y_locf"].values
-                y_hist_mean = np.full_like(y_test, fill_value=train_mean)
+                    # Fit scaler strictly on training features
+                    scaler = StandardScaler()
+                    X_train_scaled = scaler.fit_transform(X_train)
+                    X_test_scaled = scaler.transform(X_test)
 
-                models = {
-                    "LOCF_Persistence": y_locf,
-                    "Historical_Mean": y_hist_mean,
-                    "Autoregressive_Ridge_Lag3": y_pred_ridge,
-                }
+                    # Fit Ridge AR(3) strictly on train
+                    model_ridge = Ridge(alpha=1.0)
+                    model_ridge.fit(X_train_scaled, y_train)
+                    y_pred_ridge = model_ridge.predict(X_test_scaled)
 
-                clusters = test_clean["current_timestamp"].astype(str).values
+                    # Baselines
+                    y_locf = test_clean["y_locf"].values
+                    y_hist_mean = np.full_like(y_test, fill_value=train_mean)
 
-                for model_name, y_pred in models.items():
-                    err = y_pred - y_test
-                    mae = float(np.mean(np.abs(err)))
-                    rmse = float(np.sqrt(np.mean(err**2)))
-                    mae_se, rmse_se = self.compute_clustered_uncertainty(err, clusters)
+                    models = {
+                        "LOCF_Persistence": y_locf,
+                        "Historical_Mean": y_hist_mean,
+                        "Autoregressive_Ridge_Lag3": y_pred_ridge,
+                    }
 
-                    results.append({
-                        "calibration_variable": target,
-                        "forecast_horizon_steps": h,
-                        "model_name": model_name,
-                        "n_eval_observations": len(y_test),
-                        "mae": round(mae, 8),
-                        "mae_se_clustered": round(mae_se, 8),
-                        "rmse": round(rmse, 8),
-                        "rmse_se_clustered": round(rmse_se, 8),
-                    })
+                    clusters = test_clean["current_timestamp"].astype(str).values
+
+                    for model_name, y_pred in models.items():
+                        err = y_pred - y_test
+                        mae = float(np.mean(np.abs(err)))
+                        rmse = float(np.sqrt(np.mean(err**2)))
+                        mae_se, rmse_se = self.compute_clustered_uncertainty(err, clusters)
+
+                        results.append({
+                            "backend": backend_name,
+                            "calibration_variable": target,
+                            "forecast_horizon_steps": h,
+                            "model_name": model_name,
+                            "n_eval_observations": len(y_test),
+                            "mae": round(mae, 8),
+                            "mae_se_clustered": round(mae_se, 8),
+                            "rmse": round(rmse, 8),
+                            "rmse_se_clustered": round(rmse_se, 8),
+                        })
 
         return pd.DataFrame(results)
 
@@ -211,28 +225,51 @@ def main():
     print("=" * 80)
     print("PRODUCTION TELEMETRY FORECASTING PIPELINE (LEAKAGE-FREE)")
     print("=" * 80)
-    dataset_path = os.path.join(os.path.dirname(__file__), "..", "data", "quantum_research_dataset.csv")
-    if not os.path.exists(dataset_path):
-        print(f"Dataset not found at {dataset_path}", file=sys.stderr)
+    import argparse
+    parser = argparse.ArgumentParser(description="Production Telemetry Forecasting Pipeline")
+    parser.add_argument(
+        "--input",
+        type=str,
+        default="data/derived_calibrations_migrated.csv",
+        help="Path to clean, migrated telemetry dataset (cannot contain prohibited columns)"
+    )
+    parser.add_argument(
+        "--output",
+        type=str,
+        default="analysis/reproduced_forecasting_metrics.csv",
+        help="Path to output metrics CSV"
+    )
+    args = parser.parse_args()
+
+    if not os.path.exists(args.input):
+        print(f"ERROR: Dataset not found at '{args.input}'", file=sys.stderr)
+        print("To generate a valid migrated dataset from raw telemetry, run:", file=sys.stderr)
+        print("  python3 analysis/migrate_legacy_telemetry.py", file=sys.stderr)
         sys.exit(1)
 
-    print("Loading and validating raw calibration telemetry...")
-    df_raw = pd.read_csv(dataset_path)
-    # Remove prohibited columns if present before production schema check
-    cols_to_drop = [c for c in ["bell_fidelity", "Macro_State"] if c in df_raw.columns]
-    df_filtered = df_raw.drop(columns=cols_to_drop)
-    
-    df_clean = validate_and_deduplicate_dataset(df_filtered)
-    print(f"Cleaned dataset: {len(df_clean)} records across {df_clean['backend'].nunique()} backends.")
+    print(f"Loading and validating calibration dataset: {args.input}")
+    df_raw = pd.read_csv(args.input)
+
+    # Call validation DIRECTLY on the loaded data without silent sanitization.
+    # If bell_fidelity or Macro_State is present, it raises TelemetrySchemaError.
+    try:
+        df_clean = validate_and_deduplicate_dataset(df_raw)
+    except TelemetrySchemaError as e:
+        print(f"\nFATAL DATA INTEGRITY ERROR: {e}", file=sys.stderr)
+        print("The production pipeline strictly rejects forbidden legacy columns (bell_fidelity, Macro_State).", file=sys.stderr)
+        print("The legacy dataset requires an explicit, separately recorded migration step:", file=sys.stderr)
+        print("  python3 analysis/migrate_legacy_telemetry.py --input <raw_csv> --output <migrated_csv> --manifest <manifest_json>", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"Validated clean dataset: {len(df_clean)} records across {df_clean['backend'].nunique()} backends.")
 
     pipeline = ForecastingPipeline()
     print("Evaluating persistence baseline against autoregressive models...")
     df_results = pipeline.evaluate_persistence_vs_models(df_clean)
     print("\n--- BENCHMARK RESULTS SUMMARY ---")
     print(df_results.to_string())
-    out_csv = os.path.join(os.path.dirname(__file__), "reproduced_forecasting_metrics.csv")
-    df_results.to_csv(out_csv, index=False)
-    print(f"\nSaved results to {out_csv}")
+    df_results.to_csv(args.output, index=False)
+    print(f"\nSaved forecasting benchmark results to: {args.output}")
 
 if __name__ == "__main__":
     main()

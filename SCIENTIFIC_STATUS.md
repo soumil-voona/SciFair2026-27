@@ -32,7 +32,7 @@ These claims have been conclusively disproven by code and hardware audits. They 
 | **Next-Interval Regime Forecasting** | 86.19% accuracy | **80.89%** (worse than 90.17% majority baseline) | **Spatial Row Leakage:** Model predicted row $i+1$, which was qubit $q+1$ within the contemporaneous snapshot, not future time $t+1$. |
 | **State 3 "Catastrophic Entanglement Collapse"** | Discovered discrete physical regime | **Clustering Artifact** | Data collection script ran a single 2-qubit Bell circuit and broadcast the scalar across all 156 qubits. Real superconducting QPUs do not exhibit chip-wide collapse with stable $T_1/T_2$. |
 | **Per-Qubit Bell Fidelity Tracking** | Continuous tracking per physical qubit | **Single Chip-Wide Scalar** | Conflated global 2-qubit Bell pair measurements with individual qubit telemetry. |
-| **Demonstrated Quantum Advantage / Fault Tolerance** | Demonstrated compiler hardware superiority | **No Advantage ($\bar{\Delta} = -0.37\%, p = 0.81$)** | Controlled routing experiment under fixed layout yielded a negative point estimate with upper bound $< +0.41\%$. |
+| **Demonstrated Hardware Superiority / Fault Tolerance** | Demonstrated compiler hardware superiority | **No incremental routing effect detected ($\bar{\Delta} = -0.37\%, p = 0.81$)** | Controlled routing experiment under fixed layout yielded a negative point estimate with upper bound $< +0.41\%$. |
 
 ---
 
@@ -40,25 +40,26 @@ These claims have been conclusively disproven by code and hardware audits. They 
 
 | Claim Target | Strictly Supported Metric & Language | Evidence Status | Methodological Limitations |
 | :--- | :--- | :--- | :--- |
-| **Routing Comparison** | No statistically significant difference was detected in this limited study between calibration-aware and calibration-blind routing ($\bar{\Delta} = -0.0037 \pm 0.0044, p = 0.81$). The result is consistent with no incremental routing effect under this design. | Unverified stored count artifact (`hardware_results_controlled.csv`, Job `db6hceqmb58s738br310`). | Evaluated on fixed placement across 12 matched units ($N=12$). Does not certify QPU execution without external API audit. |
-| **Placement Role** | Placement was not manipulated; its role remains a hypothesis inferred by elimination. | Indirect comparison between unablated pilot and fixed-placement pilot. | Proving placement causality requires a 2x2 factorial trial manipulating placement and routing. |
-| **Persistence Baseline** | LOCF persistence achieves lower or competitive MAE compared to AR(3) models on $T_1, T_2, \epsilon_x$ at $h \in \{1, 2, 3\}$. | Verified on deduplicated calibration logs (151,607 records, 199 held-out snapshots). | Limited to 18-day test period; lacks edge-specific 2Q coupler calibrations. |
-| **GHZ Target Population** | GHZ computational-basis target-population score: $0.872$ to $0.896$ across tested sectors. | Stored counts in `raw_hardware_counts_controlled.json`. | **Population only:** Cannot detect relative-phase errors or certify genuine entanglement. |
-| **QFT Output Distribution** | Classical output-distribution similarity to uniform: $0.945$ to $0.999$. | Stored counts in `raw_hardware_counts_controlled.json`. | **Classical similarity only:** Cannot detect phase-gate failures; binomial SE formula is invalid. |
+| **Routing Comparison** | In the stored-count analysis, no statistically significant difference was detected between Arm B and Arm C under this limited fixed-placement design. The result is consistent with no detectable incremental routing effect under these conditions ($\bar{\Delta} = -0.0037 \pm 0.0044, p = 0.81$). | Stored local execution artifacts — unauthenticated provenance (`hardware_results_controlled.csv`, unverified Job ID `db6hceqmb58s738br310`). | Evaluated on fixed placement across 12 matched units ($N=12$). Stored local count artifacts are not independently authenticated QPU evidence. The associated job identifier and immutable execution metadata must be retrieved independently before physical-execution claims can be made. |
+| **Placement Role** | Placement was not experimentally manipulated. Its contribution remains an untested hypothesis. | Indirect inference by comparing unablated pilot to fixed-placement pilot. | A future factorial experiment independently manipulating placement and routing is required. |
+| **Persistence Baseline** | On this bounded historical evaluation, LOCF was at least as accurate as the tested autoregressive baseline in Mean Absolute Error (MAE) for the reported metrics, backends, and horizons. When evaluated on Root Mean Squared Error (RMSE), Ridge exhibits lower error than LOCF across several horizons and backends, reflecting Ridge's shrinkage toward conditional means under heavy-tailed drift. | Evaluated on derived migrated calibrations (`derived_calibrations_migrated.csv`, 151,607 records across `ibm_fez`, `ibm_kingston`, and `ibm_marrakesh`, 199 held-out snapshots; stratified in `reproduced_forecasting_metrics.csv`). | Limited to historical dataset; lacks edge-specific 2Q coupler calibrations. |
+| **GHZ Target Population** | Computational-basis target-population score; not an entanglement or state-fidelity estimate ($0.872$ to $0.896$ across tested sectors). | Stored local execution artifacts (`raw_hardware_counts_controlled.json`). | **Population score only:** Cannot detect relative-phase errors or certify genuine entanglement. |
+| **QFT Output Distribution** | Classical computational-basis distribution similarity to uniform; not state fidelity and not phase-sensitive QFT validation ($0.945$ to $0.999$). | Stored local execution artifacts (`raw_hardware_counts_controlled.json`). | **Classical distribution similarity only:** Cannot detect phase-gate failures; binomial uncertainty formula is invalid for multinomial distributions. |
 
 ---
 
-## 3. Provenance Verification Matrix
+## 4. Provenance Classification Matrix
 
 ```
 ┌───────────────────────────────┬────────────────────────────┬─────────────────────────────┬───────────────────────────┐
-│ Workload / Dataset            │ Physical Source            │ Provenance Verification     │ Permissible Claim Scope   │
+│ Workload / Dataset            │ Physical Source Attribution│ Provenance Verification     │ Permissible Claim Scope   │
 ├───────────────────────────────┼────────────────────────────┼─────────────────────────────┼───────────────────────────┤
-│ Controlled Routing Pilot      │ ibm_marrakesh (Heron r2)   │ Job db6hceqmb58s738br310    │ Empirical QPU result:     │
-│ (Phase 6B, 36 circuits)       │ Real QPU                   │ Confirmed status: DONE      │ Routing effect = -0.37%   │
+│ Controlled Routing Pilot      │ ibm_marrakesh (Heron r2)   │ Stored local execution      │ Unverified artifact:      │
+│ (Phase 6B, 36 circuits)       │ unverified job identifier  │ artifacts — unauthenticated │ Routing effect = -0.37%   │
+│                               │                            │ provenance                  │ in stored samples         │
 ├───────────────────────────────┼────────────────────────────┼─────────────────────────────┼───────────────────────────┤
-│ Longitudinal Telemetry        │ IBM Quantum API            │ 151,145 unique key records  │ Drift benchmarking;       │
-│ (185,227 records)             │ Real QPU calibration logs  │ 991 snapshots across 3 QPUs │ LOCF baseline evaluation  │
+│ Longitudinal Telemetry        │ IBM Quantum API historical │ 151,145 unique key records  │ Drift benchmarking;       │
+│ (185,227 records)             │ calibration download logs  │ 991 snapshots across 3 QPUs │ LOCF baseline evaluation  │
 ├───────────────────────────────┼────────────────────────────┼─────────────────────────────┼───────────────────────────┤
 │ Confirmatory Simulation       │ Qiskit Aer (Local Density  │ 40 seeds, 480 rows          │ Local noisy simulation;   │
 │ (Phase 5C, 480 runs)          │ Matrix Simulator)          │ No QPU job ID               │ NOT physical hardware     │

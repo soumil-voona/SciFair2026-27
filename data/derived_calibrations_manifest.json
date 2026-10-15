@@ -1,0 +1,15 @@
+{
+  "migration_timestamp_utc": "2026-10-15T03:55:29.910612+00:00",
+  "input_path": "/Users/soumil/Desktop/SciFair2026-27/data/quantum_research_dataset.csv",
+  "input_sha256": "b1c91f5d5eba309fd184c54d29f492534a1070b8f3492c2a1658b99ae2603188",
+  "output_path": "/Users/soumil/Desktop/SciFair2026-27/data/derived_calibrations_migrated.csv",
+  "output_sha256": "234bc50034b86485e46dc469a2e3925ab53e092109f1ceee4b6994b0c07c976b",
+  "rows_initial": 185689,
+  "rows_final_clean": 151607,
+  "dropped_columns": [
+    "bell_fidelity"
+  ],
+  "duplicate_rows_removed": 34082,
+  "status": "COMPLETED",
+  "scientific_disclaimer": "This derived dataset excludes legacy broadcast Bell fidelity scalars and synthetic Macro_State labels. It does NOT validate Bell fidelity or macrostate analysis. It is intended only for continuous calibration drift benchmarking."
+}

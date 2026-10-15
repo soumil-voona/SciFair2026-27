@@ -2,6 +2,7 @@ import os
 import sys
 import unittest
 import json
+import re
 import subprocess
 import numpy as np
 import pandas as pd
@@ -186,6 +187,98 @@ class TestScientificGovernance(unittest.TestCase):
         with open(os.path.join(self.repo_root, "SCIENTIFIC_STATUS.md")) as f:
             status_text = f.read()
         self.assertIn("unverified local artifact", status_text.lower())
+
+    def test_forecasting_pipeline_refuses_raw_dataset_with_forbidden_columns(self):
+        """Proves that running analysis/forecasting_pipeline.py on raw dataset exits nonzero with schema rejection."""
+        raw_csv = os.path.join(self.repo_root, "data", "quantum_research_dataset.csv")
+        self.assertTrue(os.path.exists(raw_csv), "Raw dataset must exist")
+        res = subprocess.run(
+            [sys.executable, os.path.join(self.repo_root, "analysis", "forecasting_pipeline.py"), "--input", raw_csv],
+            cwd=self.repo_root,
+            capture_output=True,
+            text=True
+        )
+        self.assertNotEqual(res.returncode, 0, "Pipeline must refuse dataset containing bell_fidelity or Macro_State")
+        self.assertIn("FATAL DATA INTEGRITY ERROR", res.stderr)
+        self.assertIn("migrate_legacy_telemetry.py", res.stderr)
+
+    def test_migration_manifest_and_derived_dataset_integrity(self):
+        """Verifies that the migration manifest and derived dataset exist, have valid hashes, and contain no prohibited columns."""
+        manifest_path = os.path.join(self.repo_root, "data", "derived_calibrations_manifest.json")
+        migrated_path = os.path.join(self.repo_root, "data", "derived_calibrations_migrated.csv")
+        self.assertTrue(os.path.exists(manifest_path), "Migration manifest must exist")
+        self.assertTrue(os.path.exists(migrated_path), "Migrated dataset must exist")
+
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+
+        self.assertIn("input_sha256", manifest)
+        self.assertIn("output_sha256", manifest)
+        self.assertEqual(manifest["dropped_columns"], ["bell_fidelity"])
+        self.assertIn("scientific_disclaimer", manifest)
+        self.assertIn("does not validate bell fidelity", manifest["scientific_disclaimer"].lower())
+        self.assertIn("intended only", manifest["scientific_disclaimer"].lower())
+
+        # Check migrated CSV columns
+        header = pd.read_csv(migrated_path, nrows=5)
+        self.assertNotIn("bell_fidelity", header.columns)
+        self.assertNotIn("Macro_State", header.columns)
+
+    def test_comprehensive_documentation_phrase_scan(self):
+        """Exhaustively scans all project-facing markdown documents to ban overreaching and ungrounded certainty claims."""
+        banned_phrases = [
+            r"\bproven\b",
+            r"\bproved\b",
+            r"\bdominance proven\b",
+            r"\bphysical shots\b",
+            r"\breal QPU\b",
+            r"confirmed status:\s*DONE",
+            r"\bdriven almost entirely\b",
+            r"\bplacement drove\b",
+            r"\bcausally isolated\b",
+            r"\bcausal evidence\b",
+            r"\bno advantage\b"
+        ]
+        compiled = [re.compile(p, re.IGNORECASE) for p in banned_phrases]
+
+        doc_files = [
+            "JUDGE_REPORT.md",
+            "METHODS_LIMITATIONS.md",
+            "REPRODUCTION.md",
+            "lab_notebook.md",
+            "SCIENTIFIC_STATUS.md",
+            "analysis/README.md",
+            "analysis/benchmark_protocols.md"
+        ]
+
+        for rel_doc in doc_files:
+            abs_doc = os.path.join(self.repo_root, rel_doc)
+            if not os.path.exists(abs_doc):
+                continue
+            with open(abs_doc, "r", encoding="utf-8") as handle:
+                lines = handle.readlines()
+            for line_no, line in enumerate(lines, 1):
+                # allow disproven or retracted contexts
+                line_lower = line.lower()
+                for pat in compiled:
+                    if pat.search(line):
+                        self.fail(f"Prohibited phrase pattern matching '{pat.pattern}' found in {rel_doc}:{line_no} -> {line.strip()}")
+
+    def test_archival_audit_documents_are_marked(self):
+        """Verifies that all internal historical audit markdown documents are explicitly labeled as archival records."""
+        audit_dir = os.path.join(self.repo_root, "audit")
+        self.assertTrue(os.path.exists(audit_dir))
+        for root, dirs, files in os.walk(audit_dir):
+            for f in files:
+                if f.endswith(".md"):
+                    p = os.path.join(root, f)
+                    with open(p, "r", encoding="utf-8") as handle:
+                        text = handle.read()
+                    self.assertIn(
+                        "ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS",
+                        text,
+                        f"Archival audit document missing mandatory provenance notice: {os.path.relpath(p, self.repo_root)}"
+                    )
 
 if __name__ == '__main__':
     unittest.main()

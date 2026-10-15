@@ -1,5 +1,12 @@
 # Science Fair 2026–27: Final Quantum Compilation Benchmark Audit & Showcase
 
+> [!NOTE]
+> **ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS**
+> This document is a historical working audit record preserved for reproducibility and audit provenance.
+> It contains discussions of unverified claims, intermediate hypotheses, and retrospective forensic analyses.
+> Official, presentation-ready scientific findings and ISEF project conclusions are maintained exclusively in
+> `SCIENTIFIC_STATUS.md`, `JUDGE_REPORT.md`, `METHODS_LIMITATIONS.md`, and `REPRODUCTION.md`.
+
 **Status:** Completed & Validated  
 **Date:** October 10, 2026  
 **Lead Auditor / Quantum Engineer:** Pair Programming Assistant & Independent ISEF Audit Gatekeeper  

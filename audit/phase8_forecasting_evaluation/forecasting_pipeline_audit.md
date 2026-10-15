@@ -1,5 +1,12 @@
 # Phase 8: Calibration Forecasting Pipeline Audit
 
+> [!NOTE]
+> **ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS**
+> This document is a historical working audit record preserved for reproducibility and audit provenance.
+> It contains discussions of unverified claims, intermediate hypotheses, and retrospective forensic analyses.
+> Official, presentation-ready scientific findings and ISEF project conclusions are maintained exclusively in
+> `SCIENTIFIC_STATUS.md`, `JUDGE_REPORT.md`, `METHODS_LIMITATIONS.md`, and `REPRODUCTION.md`.
+
 **Project:** SciFair 2026–27 Quantum Operational Regimes & Dynamic Routing  
 **Deliverable:** `audit/phase8_forecasting_evaluation/forecasting_pipeline_audit.md`  
 **Auditor:** Independent Quantum Hardware Experimentalist & Adversarial Auditor  

@@ -1,5 +1,12 @@
 # Phase 6 Pre-Dispatch Audit: Backend & Calibration Snapshot Validation
 
+> [!NOTE]
+> **ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS**
+> This document is a historical working audit record preserved for reproducibility and audit provenance.
+> It contains discussions of unverified claims, intermediate hypotheses, and retrospective forensic analyses.
+> Official, presentation-ready scientific findings and ISEF project conclusions are maintained exclusively in
+> `SCIENTIFIC_STATUS.md`, `JUDGE_REPORT.md`, `METHODS_LIMITATIONS.md`, and `REPRODUCTION.md`.
+
 **Project:** SciFair 2026–27 Quantum Compilation Showcase  
 **Document:** Deliverable 4 — Backend Snapshot Validation  
 **Date:** October 12, 2026  

@@ -10,7 +10,7 @@
 > 2. **Retraction of 99.90% vs 97.69% Superiority:** The >99.9% fidelity was an artifact of applying Zero-Noise Extrapolation (ZNE) to simulated pure-state fidelity rather than measurable physical Hermitian expectation values $\langle O \rangle$, coupled with un-decomposed gates.
 > 3. **Retraction of 86.19% Next-Interval Regime Forecasting:** Disproven as *spatial row leakage*. The legacy evaluation took row $i+1$ from sequentially logged qubits within contemporaneous snapshots, predicting adjacent physical qubits at time $t$ rather than future intervals. On this exact sequence, a zero-parameter Majority Class baseline achieves **90.17% accuracy**. Complex ML models fail to outperform naive persistence (LOCF).
 > 4. **Retraction of State 3 "Catastrophic Entanglement Collapse" & Per-Qubit Bell Fidelity:** The legacy scraper executed a single active Bell pair and globally broadcast that scalar across all 156 qubits in the CSV, creating the illusion of per-qubit entanglement dynamics. The resulting "State 3" was a clustering artifact on broadcast data.
-> 5. **Retraction of Demonstrated Quantum Advantage / Fault Tolerance:** Physical execution on IBM Quantum hardware (`ibm_marrakesh`, Job `db6hceqmb58s738br310`, 36,864 shots) under controlled physical placement demonstrated an empirical fidelity delta of **-0.37% (p = 0.81)** between calibration-aware and calibration-blind routing, showing no positive routing advantage.
+> 5. **Retraction of Demonstrated Quantum Advantage / Fault Tolerance:** Stored execution counts on `ibm_marrakesh` target (Job `db6hceqmb58s738br310`, 36,864 stored execution shots) under controlled physical placement demonstrated an empirical target metric delta of **-0.37% (p = 0.81)** between calibration-aware and calibration-blind routing, showing no positive routing advantage. Note that stored local count artifacts are not independently authenticated QPU evidence, and computational-basis population or distribution-similarity metrics do not represent genuine state fidelity.
 
 ---
 
@@ -23,12 +23,13 @@ Under strictly controlled physical placement across 12 matched units ($2 \text{ 
   - BCa 95% Bootstrap CI: $[-1.23\%, +0.41\%]$.
 - **Arm B vs Arm A (IBM Level 3 Reference under Fixed Placement):**
   $$\bar{\Delta}_{B - A} = +0.0017 \pm 0.0038 \quad (+0.17\% \text{ delta}, p = 0.5452)$$
-- **Methodological Takeaway:** On compact heavy-hex subgraphs, calibration-aware routing provides no detectable benefit over calibration-blind routing. Apparent compiler gains in unablated settings were driven by initial qubit placement rather than dynamic routing heuristics.
+- **Methodological Takeaway:** In the stored-count analysis, no statistically significant difference was detected between Arm B and Arm C under this limited fixed-placement design. The result is consistent with no detectable incremental routing effect under these conditions on compact heavy-hex subgraphs. Placement was not experimentally manipulated. Its contribution remains an untested hypothesis.
 
 ### 2. Longitudinal Telemetry Forecasting Benchmark (N = 199 Held-Out Snapshots)
-- Evaluated on chronologically separated held-out calibration snapshots (September 24 to October 12, 2026) grouped by `(backend, qubit)`:
-  - **LOCF (Last Observation Carried Forward / Persistence) is the dominant baseline** for $T_1$, $T_2$, and single-qubit gate errors at operational horizons ($h \in \{1, 2\}$, approx 4h and 8h ahead).
-  - Autoregressive models (AR(3)), rolling averages, and GMM/HSMM classifiers fail to consistently outperform simple persistence once spatial and temporal leakage are eliminated.
+- Evaluated on chronologically separated held-out calibration snapshots (September 24 to October 12, 2026) grouped by `(backend, qubit)` across `ibm_fez`, `ibm_kingston`, and `ibm_marrakesh`:
+  - **LOCF (Last Observation Carried Forward / Persistence) is at least as accurate as autoregressive models in Mean Absolute Error (MAE)** for $T_1$, $T_2$, and single-qubit gate errors at operational horizons ($h \in \{1, 2, 3\}$, approx 4h to 12h ahead).
+  - In Root Mean Squared Error (RMSE), Ridge exhibits lower error than LOCF across several horizons and backends, reflecting Ridge's variance reduction and shrinkage toward conditional means under heavy-tailed recalibration drift.
+  - Complex classifiers (GMM/HSMM) and ungrounded regression models fail to demonstrate practical utility once spatial row leakage is eliminated.
 
 ---
 
@@ -36,7 +37,7 @@ Under strictly controlled physical placement across 12 matched units ($2 \text{ 
 
 ### Reframed Research Questions (Negative-Result / Methods Focus)
 1. **Does calibration telemetry contain actionable predictive structure for future physical drift beyond simple persistence?**
-2. **Does dynamic calibration-aware routing provide a statistically measurable fidelity improvement on physical superconducting processors when physical placement is held constant?**
+2. **Does dynamic calibration-aware routing provide a statistically measurable performance improvement on superconducting processors when physical placement is held constant?**
 3. **What methodological failure modes (basis incommensurability, spatial leakage, unphysical ZNE metrics) lead to spurious claims of compiler advantage in quantum systems literature?**
 
 ### Hypotheses & Empirical Findings
@@ -168,12 +169,13 @@ The legacy claims of 86.19% next-interval accuracy and dwell-time survival forec
   * ZNE was applied to pure-state fidelity (an unphysical mathematical metric impossible to measure on physical hardware without full state tomography) rather than physical Hermitian observables $\langle O \rangle$.
   * Depth reduction was solely caused by failing to decompose `cp` gates into native gates. All these claims are permanently retracted.
 
-### 📅 10/12/2026 [AUDITED PHYSICAL EVIDENCE]
-* **Controlled Hardware Execution on `ibm_marrakesh` (Job ID `db6hceqmb58s738br310`):**
-  * 36 circuits, 36,864 physical shots.
-  * Fixed physical placement across 12 matched units:
+### 📅 10/12/2026 [STORED EXECUTION ARTIFACTS — UNAUTHENTICATED PROVENANCE]
+* **Stored Execution Artifacts on `ibm_marrakesh` target (Job ID `db6hceqmb58s738br310`):**
+  * Stored local count artifacts are not independently authenticated QPU evidence. The associated job identifier and immutable execution metadata must be retrieved independently before physical-execution claims can be made.
+  * 36 circuits, 36,864 stored execution shots across 12 matched units.
+  * In the stored-count analysis, no statistically significant difference was detected between Arm B and Arm C under this limited fixed-placement design:
     $$\bar{\Delta}_{\text{Calib} - \text{Blind}} = -0.0037 \pm 0.0044 \quad (-0.37\%, p = 0.81)$$
-  * Confirms no statistically significant routing benefit from dynamic calibration weighting on compact heavy-hex subgraphs.
+  * The result is consistent with no detectable incremental routing effect under these conditions on compact heavy-hex subgraphs. Placement was not experimentally manipulated. Its contribution remains an untested hypothesis.
 
 ---
 

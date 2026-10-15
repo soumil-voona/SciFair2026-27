@@ -1,5 +1,12 @@
 # Phase 2 Corrected Benchmark Methodology & Validation Design
 
+> [!NOTE]
+> **ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS**
+> This document is a historical working audit record preserved for reproducibility and audit provenance.
+> It contains discussions of unverified claims, intermediate hypotheses, and retrospective forensic analyses.
+> Official, presentation-ready scientific findings and ISEF project conclusions are maintained exclusively in
+> `SCIENTIFIC_STATUS.md`, `JUDGE_REPORT.md`, `METHODS_LIMITATIONS.md`, and `REPRODUCTION.md`.
+
 **Document ID:** `audit/phase2/methodology_document.md`  
 **Purpose:** Formally document the corrected quantum compilation benchmark architecture, hardware target constraints, noise modeling integrity, and observable-based Zero-Noise Extrapolation (ZNE).
 

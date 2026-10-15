@@ -1,5 +1,12 @@
 # Phase 5C.2: Confirmatory Benchmark Final Gate Decision & Scientific Sign-Off
 
+> [!NOTE]
+> **ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS**
+> This document is a historical working audit record preserved for reproducibility and audit provenance.
+> It contains discussions of unverified claims, intermediate hypotheses, and retrospective forensic analyses.
+> Official, presentation-ready scientific findings and ISEF project conclusions are maintained exclusively in
+> `SCIENTIFIC_STATUS.md`, `JUDGE_REPORT.md`, `METHODS_LIMITATIONS.md`, and `REPRODUCTION.md`.
+
 **Project:** SciFair 2026–27 Quantum Compilation & Error Mitigation Showcase  
 **Phase:** Final Confirmatory Gate Deliverable  
 **Date:** October 12, 2026  

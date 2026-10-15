@@ -17,8 +17,8 @@ In scientific research, negative results, disproven hypotheses, and the exposure
 
 ### 2.1 Fixed Placement vs. Causal Placement Claims
 - **The Observation:** In Phase 6B, when physical placement was held constant across 12 matched units on `ibm_marrakesh`, the observed difference between calibration-aware routing (Arm B) and calibration-blind routing (Arm C) was $\bar{\Delta}_{B-C} = -0.0037 \pm 0.0044$ ($p = 0.81$).
-- **The Methodological Boundary:** It is tempting to assert that "placement is proven to be the sole cause of end-to-end compiler advantage." However, **Phase 6B did not experimentally manipulate placement**. Placement was held constant at two preselected sectors; it was not systematically varied across high- vs low-coherence regions under identical routing.
-- **Scientific Limitation:** Attributing compiler performance to placement is an **inference by elimination**, not a direct experimental identification. Proving placement causality requires a factorial experiment where placement and routing are independently manipulated.
+- **The Methodological Boundary:** It is an overreach to assert that placement caused the end-to-end compiler advantage. **Phase 6B did not experimentally manipulate placement**. Placement was held constant at two preselected sectors; it was not systematically varied across high- vs low-coherence regions under identical routing.
+- **Scientific Limitation:** Placement was not experimentally manipulated. Its contribution remains an untested hypothesis. Attributing compiler performance to placement is an inference by elimination, not a direct experimental identification. Establishing placement causality requires a factorial experiment where placement and routing are independently manipulated.
 
 ### 2.2 Sample Size and Statistical Equivalence
 - **The Observation:** Calibration-aware routing did not achieve a statistically significant benefit ($p = 0.81$), with a 95% BCa confidence interval of $[-1.23\%, +0.41\%]$.

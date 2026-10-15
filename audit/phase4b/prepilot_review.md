@@ -1,5 +1,12 @@
 # Phase 4B: Pre-Pilot Scientific Validation & Pipeline Review
 
+> [!NOTE]
+> **ARCHIVAL AUDIT RECORD — NOT FOR PRESENTATION CLAIMS**
+> This document is a historical working audit record preserved for reproducibility and audit provenance.
+> It contains discussions of unverified claims, intermediate hypotheses, and retrospective forensic analyses.
+> Official, presentation-ready scientific findings and ISEF project conclusions are maintained exclusively in
+> `SCIENTIFIC_STATUS.md`, `JUDGE_REPORT.md`, `METHODS_LIMITATIONS.md`, and `REPRODUCTION.md`.
+
 **Project:** Quantum Compilation & Zero-Noise Extrapolation Showcase Benchmark  
 **Phase:** Phase 4B — Pre-Pilot Scientific Validation  
 **Date:** October 11, 2026  
