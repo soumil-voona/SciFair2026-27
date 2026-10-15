@@ -177,10 +177,56 @@ The legacy claims of 86.19% next-interval accuracy and dwell-time survival forec
     $$\bar{\Delta}_{\text{Calib} - \text{Blind}} = -0.0037 \pm 0.0044 \quad (-0.37\%, p = 0.81)$$
   * The result is consistent with no detectable incremental routing effect under these conditions on compact heavy-hex subgraphs. Placement was not experimentally manipulated. Its contribution remains an untested hypothesis.
 
+### 📅 10/13/2026 [PROSPECTIVE TELEMETRY COLLECTION ARCHITECTURE & AUDIT]
+* **Prospective Collector Deployment & Offline Mock Validation (`data/collect_prospective_metadata.py`):**
+  * Built fail-safe telemetry collector capturing 1Q properties ($T_1, T_2$, readout error) and genuine 2Q coupler CZ error rates ($\epsilon_{\text{CZ}}$) and gate durations ($t_{\text{gate}}$).
+  * Validated offline mock harness ([`tests/test_offline_collector_safety.py`](file:///Users/soumil/Desktop/SciFair2026-27/tests/test_offline_collector_safety.py)) verifying API credential masking, atomic gz serialization, zero historical file modification, and bidirectional coupler symmetry $\epsilon_{\text{CZ}}(u, v) \equiv \epsilon_{\text{CZ}}(v, u)$.
+  * Configured systemd service and timer units ([`systemd/`](file:///Users/soumil/Desktop/SciFair2026-27/systemd/)) with fail-closed network policies.
+
+### 📅 10/14/2026 [DATA MIGRATION, DEDUPLICATION, & STRATIFIED FORECASTING AUDIT]
+* **Schema Validation & Telemetry Migration (`analysis/migrate_legacy_telemetry.py`):**
+  * Built explicit migration utility converting raw `data/quantum_research_dataset.csv` into clean `data/derived_calibrations_migrated.csv`.
+  * Generated cryptographic manifest `data/derived_calibrations_manifest.json` recording input/output SHA-256 hashes, dropping broadcast `bell_fidelity`, and deduplicating 34,082 redundant key collisions.
+  * Preserved 151,607 deduplicated records across `ibm_fez`, `ibm_kingston`, and `ibm_marrakesh`.
+* **Chronological Stratified Forecasting Benchmark (`analysis/forecasting_pipeline.py`):**
+  * Evaluated non-leakage chronological split (60% train / 20% val / 20% test) across 199 held-out snapshot epochs.
+  * Produced `analysis/reproduced_forecasting_metrics.csv` stratified across backends, calibration variables ($T_1, T_2, \text{readout\_error}, \text{x\_gate\_error}$), and horizons ($h \in \{1, 2, 3\}$).
+  * Finding: LOCF persistence is at least as accurate as Ridge AR(3) in MAE across 43/48 slices. Ridge exhibits lower RMSE across 41/48 slices due to shrinkage toward conditional means under heavy-tailed recalibration drift.
+* **Archival Certification & Governance:**
+  * Tagged all 88 internal audit files in `audit/` with explicit archival notices preventing confusion with official presentation claims.
+  * Verified 11-test automated governance test suite (`tests/test_scientific_governance.py`) in 6.5s.
+
+---
+
+## 🔬 Actionable ISEF Project Next Steps (Scientific Protocol Roadmap)
+
+To progress from this rigorous negative-result methodological audit into a definitive confirmatory experimental contribution, the following protocols are preregistered:
+
+1. **Protocol A: Direct Causal 2x2 Factorial Placement & Routing Trial**
+   - **Hypothesis:** Initial physical placement dominates output metrics, while calibration-aware routing provides marginal or null benefit when placement is matched.
+   - **Design:** $2 \text{ (Placement: Coherence-Optimal vs Suboptimal)} \times 2 \text{ (Routing: Calibration-Aware vs Calibration-Blind)}$.
+   - **Sample Size:** 20 matched circuits across 5 workload structures, executed across 4 randomized temporal blocks on physical IBM Quantum processors.
+   - **Target Metric:** Paired interaction effect $\theta_{\text{Interaction}} = (\bar{Y}_{1,1} - \bar{Y}_{2,1}) - (\bar{Y}_{1,2} - \bar{Y}_{2,2})$.
+
+2. **Protocol B: Phase-Sensitive Parity Oscillation Entanglement Witnessing**
+   - **Objective:** Upgrade computational-basis population ($P_{\text{GHZ}}$) to genuine state-fidelity witnessing ($F_{\text{GHZ}}$).
+   - **Method:** Measure diagonal populations $P_{00\dots0}$ and $P_{11\dots1}$, then execute multi-angle collective rotation $R_\phi^{\otimes n}$ across $\phi \in [0, 2\pi]$ to measure off-diagonal coherence oscillation amplitude $\Phi_n$:
+     $$F_{\text{GHZ}} = \frac{1}{2}\left(P_{00\dots0} + P_{11\dots1} + \Phi_n\right)$$
+
+3. **Protocol C: Non-Uniform Computational-Basis / Inverse-QFT Interference**
+   - **Objective:** Replace uniform distribution similarity with phase-sensitive QFT validation.
+   - **Method:** Prepare basis state $|j\rangle$, apply QFT, apply known diagonal phase shifts $R_z(\theta)$, and apply $\text{QFT}^\dagger$, measuring concentration on expected deterministic target bitstring $|k\rangle$.
+
+4. **Protocol D: Long-Horizon Multi-Qubit 2Q Telemetry Drift Tracking**
+   - **Objective:** Evaluate whether prospective 2Q coupler error rates ($\epsilon_{\text{CZ}}$) and gate durations ($t_{\text{gate}}$) exhibit drift predictability beyond persistence over 30–60 day horizons.
+
 ---
 
 ## 🗃️ GitHub Files Index & Deprecation Status
 
+* [analysis/forecasting_pipeline.py](file:///Users/soumil/Desktop/SciFair2026-27/analysis/forecasting_pipeline.py): Production-grade, leakage-free continuous calibration forecasting pipeline.
+* [analysis/migrate_legacy_telemetry.py](file:///Users/soumil/Desktop/SciFair2026-27/analysis/migrate_legacy_telemetry.py): Explicit telemetry migration and deduplication utility.
+* [analysis/benchmark_protocols.md](file:///Users/soumil/Desktop/SciFair2026-27/analysis/benchmark_protocols.md): Preregistered specifications for phase-sensitive and factorial benchmarks.
 * [data/calibData.py](file:///Users/soumil/Desktop/SciFair2026-27/data/calibData.py): **DEPRECATED / RETRACTED.** Legacy telemetry script that submitted active Bell circuits and broadcast global scalars.
 * [data/run_collection.sh](file:///Users/soumil/Desktop/SciFair2026-27/data/run_collection.sh): Legacy cron shell script (inactivated; scheduled collectors must not run without explicit user authorization).
 * [ml-model/standardize.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/standardize.py): Legacy preprocessing script.
