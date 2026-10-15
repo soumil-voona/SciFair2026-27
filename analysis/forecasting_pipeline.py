@@ -193,10 +193,25 @@ class ForecastingPipeline:
                     y_locf = test_clean["y_locf"].values
                     y_hist_mean = np.full_like(y_test, fill_value=train_mean)
 
+                    # Dynamic Local-Level Kalman Filter over [lag_2, lag_1, lag_0]
+                    # State equation: x_t = x_{t-1} + w_t (process drift, variance Q)
+                    # Observation equation: y_t = x_t + v_t (measurement noise, variance R)
+                    # For normalized ratio Q/R = 1.0:
+                    lags_seq = test_clean[["lag_2", "lag_1", "lag_0"]].values
+                    x_kf = lags_seq[:, 0].copy()
+                    p_kf = 1.0
+                    for step_idx in [1, 2]:
+                        p_pred = p_kf + 1.0
+                        k_gain = p_pred / (p_pred + 1.0)
+                        x_kf = x_kf + k_gain * (lags_seq[:, step_idx] - x_kf)
+                        p_kf = (1.0 - k_gain) * p_pred
+                    y_kf = x_kf
+
                     models = {
                         "LOCF_Persistence": y_locf,
                         "Historical_Mean": y_hist_mean,
                         "Autoregressive_Ridge_Lag3": y_pred_ridge,
+                        "LocalLevel_Kalman_Filter": y_kf,
                     }
 
                     clusters = test_clean["current_timestamp"].astype(str).values
