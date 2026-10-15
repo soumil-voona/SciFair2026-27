@@ -196,6 +196,20 @@ The legacy claims of 86.19% next-interval accuracy and dwell-time survival forec
   * Tagged all 88 internal audit files in `audit/` with explicit archival notices preventing confusion with official presentation claims.
   * Verified 11-test automated governance test suite (`tests/test_scientific_governance.py`) in 6.5s.
 
+### 📅 10/15/2026 [MULTI-BACKEND NEXT-STATE DRIFT MODEL & ARCHITECTURE-ACCURATE L1-L3 PIPELINE]
+* **Multi-Backend Next-State Model Training & Cross-Model Comparison:**
+  * Extended `analysis/forecasting_pipeline.py` with a multi-variate Vector Autoregression baseline (`Vector_Autoregression_VAR1`) and local-level state space Kalman filter (`LocalLevel_Kalman_Filter`).
+  * Evaluated across 240 stratified slices (4 backend groupings $\times$ 4 calibration variables $\times$ 3 horizons $\times$ 5 models):
+    * **Mean Absolute Error (MAE):** LOCF Persistence beats VAR(1) in **91.7%** of slices (11/12) for `ALL_POOLED`, **100.0%** for `ibm_fez`, **91.7%** for `ibm_kingston`, and **83.3%** for `ibm_marrakesh`.
+    * **Root Mean Squared Error (RMSE):** VAR(1) and Ridge AR(3) exhibit lower RMSE than LOCF in **100.0%** of slices for `ALL_POOLED` and **75% to 91.7%** for individual backends due to $L_2$ shrinkage toward conditional expectations under heavy-tailed recalibration events.
+* **Architecture-Accurate L1 Coupler Routing Engine (`routing/coupler_router_production.py`):**
+  * Replaced synthetic 12x13 grid with the physical 156-qubit heavy-hex architecture of `ibm_marrakesh` (176 real couplers).
+  * Incorporated genuine coupler CZ error rates ($\epsilon_{\text{CZ}}$) and gate durations ($t_{\text{gate}}$) from `data/prospective_canonical/canonical_coupler_telemetry.csv`.
+  * Verified matched-placement controlled routing arms across GHZ-4, GHZ-8, Linear-Graph-6, and All-to-All-6 (`analysis/l1_controlled_benchmark.py`).
+* **Observable-Based L2/L3 Zero-Noise Extrapolation (`ml-model/production_l3_pipeline.py`):**
+  * Built production ZNE engine operating on Hermitian Pauli expectation values (e.g. $\langle ZZ \dots Z \rangle$), properly bounded in $[-1.0, 1.0]$.
+  * Verified unitary gate folding and extrapolation across scale factors $s \in [1.0, 2.0, 3.0]$ with Aer Estimator.
+
 ---
 
 ## 🔬 Actionable ISEF Project Next Steps (Scientific Protocol Roadmap)

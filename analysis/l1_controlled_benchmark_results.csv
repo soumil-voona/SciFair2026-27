@@ -1,0 +1,13 @@
+backend,circuit_name,num_logical_qubits,routing_arm,transpiled_depth,num_2q_gates,num_cx,num_cz,num_swap
+ibm_marrakesh,ghz_4,4,topology_only,5,3,3,0,0
+ibm_marrakesh,ghz_4,4,calibration_aware,5,3,3,0,0
+ibm_marrakesh,ghz_4,4,forecast_aware,5,3,3,0,0
+ibm_marrakesh,ghz_8,8,topology_only,9,7,7,0,0
+ibm_marrakesh,ghz_8,8,calibration_aware,9,7,7,0,0
+ibm_marrakesh,ghz_8,8,forecast_aware,9,7,7,0,0
+ibm_marrakesh,linear_graph_6,6,topology_only,7,5,0,5,0
+ibm_marrakesh,linear_graph_6,6,calibration_aware,7,5,0,5,0
+ibm_marrakesh,linear_graph_6,6,forecast_aware,7,5,0,5,0
+ibm_marrakesh,all_to_all_6,6,topology_only,28,63,15,0,16
+ibm_marrakesh,all_to_all_6,6,calibration_aware,28,63,15,0,16
+ibm_marrakesh,all_to_all_6,6,forecast_aware,28,63,15,0,16

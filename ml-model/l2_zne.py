@@ -68,7 +68,7 @@ def fold_circuit(circuit: QuantumCircuit, scale_factor: float, rng=None) -> Quan
     return folded
 
 
-def extrapolate_zero_noise(scale_factors, expectation_values, method='exponential'):
+def extrapolate_zero_noise(scale_factors, expectation_values, method='exponential', is_observable=False):
     """
     Extrapolates observed noisy values back to zero noise (scale factor s = 0).
     
@@ -76,9 +76,10 @@ def extrapolate_zero_noise(scale_factors, expectation_values, method='exponentia
         scale_factors (list or np.ndarray): Noise scale factors (e.g. [1.0, 2.0, 3.0]).
         expectation_values (list or np.ndarray): Measured observable or fidelity at each scale.
         method (str): 'exponential', 'linear', or 'polynomial'.
+        is_observable (bool): If True, clip to [-1.0, 1.0] (Pauli expectation value); if False, clip to [0.0, 1.0] (fidelity/probability).
         
     Returns:
-        float: Zero-noise mitigated estimate clipped to valid physical probability bounds [0.0, 1.0].
+        float: Zero-noise mitigated estimate clipped to valid physical bounds.
     """
     s = np.asarray(scale_factors, dtype=float)
     y = np.asarray(expectation_values, dtype=float)
@@ -99,4 +100,5 @@ def extrapolate_zero_noise(scale_factors, expectation_values, method='exponentia
         poly = np.polyfit(s, y, deg=1)
         mitigated = np.polyval(poly, 0.0)
         
-    return float(np.clip(mitigated, 0.0, 1.0))
+    min_bound = -1.0 if is_observable else 0.0
+    return float(np.clip(mitigated, min_bound, 1.0))
