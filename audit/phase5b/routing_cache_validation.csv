@@ -1,0 +1,5 @@
+test_case,graph_weight_change,cached_cost_change,route_change,restoration_status,status
+localized_degradation_cost_update,0.0138 -> 100.0870,"dist(12,14): 0.0239 -> 203.6002",mid(13) in nominal vs evaded=True,PENDING,PASS
+restoration_of_cached_distances,100.0870 -> 0.0138,"dist(12,14): 203.6002 -> 0.0239",Reverted to nominal baseline,RESTORED,PASS
+defect_route_evasion_lookahead,Edge penalty +100 applied to node 13,Path through 13 penalized by +100,"Router placed qubits away from degraded node 13: final={0: 9, 1: 21}",VERIFIED,PASS
+reproducible_active_path_targeting,N/A,N/A,"Targeted center 10 selected from final active wires: [10, 8, 11, 7]",VERIFIED,PASS

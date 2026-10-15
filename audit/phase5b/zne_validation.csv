@@ -1,0 +1,14 @@
+circuit,base_cx,requested_scale,realized_scale_proxy,ideal_unitary_error,measured_obs,primary_model,fit_status,param_A,param_alpha,raw_estimate,mse_residual,status
+zero_cx_circuit,0,1.0,1.0,0.00e+00,0.999533,constrained_exponential,CONVERGED,0.999998,0.000468,0.999998,9.75e-12,PASS
+zero_cx_circuit,0,2.0,1.0,0.00e+00,0.999533,constrained_exponential,CONVERGED,0.999998,0.000468,0.999998,9.75e-12,PASS
+zero_cx_circuit,0,3.0,1.0,0.00e+00,0.999533,constrained_exponential,CONVERGED,0.999998,0.000468,0.999998,9.75e-12,PASS
+one_cx_circuit,1,1.0,1.0,0.00e+00,0.990011,constrained_exponential,CONVERGED,0.996604,0.006637,0.996604,8.29e-24,PASS
+one_cx_circuit,1,2.0,3.0,0.00e+00,0.976956,constrained_exponential,CONVERGED,0.996604,0.006637,0.996604,8.29e-24,PASS
+one_cx_circuit,1,3.0,3.0,0.00e+00,0.976956,constrained_exponential,CONVERGED,0.996604,0.006637,0.996604,8.29e-24,PASS
+three_cx_ghz,3,1.0,1.0,2.22e-16,0.980774,constrained_exponential,CONVERGED,0.995129,0.014861,0.995129,5.12e-07,PASS
+three_cx_ghz,3,2.0,2.3333,4.44e-16,0.960222,constrained_exponential,CONVERGED,0.995129,0.014861,0.995129,5.12e-07,PASS
+three_cx_ghz,3,3.0,3.0,4.44e-16,0.952406,constrained_exponential,CONVERGED,0.995129,0.014861,0.995129,5.12e-07,PASS
+twelve_cx_qft,12,1.0,1.0,2.22e-16,0.913655,constrained_exponential,CONVERGED,1.0,0.084428,1.0,9.37e-05,PASS
+twelve_cx_qft,12,2.0,2.0,4.44e-16,0.858414,constrained_exponential,CONVERGED,1.0,0.084428,1.0,9.37e-05,PASS
+twelve_cx_qft,12,3.0,3.0,4.44e-16,0.768372,constrained_exponential,CONVERGED,1.0,0.084428,1.0,9.37e-05,PASS
+pathological_stress_test,1,N/A,N/A,0.00e+00,"y=[0.1, 0.9, 0.1]",constrained_exponential,CONVERGED,0.366688,2.9e-05,0.366688,1.42e-01,PASS

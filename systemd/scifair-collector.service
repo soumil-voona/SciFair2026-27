@@ -1,0 +1,16 @@
+[Unit]
+Description=SciFair 2026-27 Prospective Quantum Telemetry Collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/SciFair2026-27
+ExecStart=/home/pi/SciFair2026-27/venv/bin/python -u /home/pi/SciFair2026-27/data/collect_prospective_metadata.py
+StandardOutput=append:/home/pi/SciFair2026-27/data/cron.out.log
+StandardError=append:/home/pi/SciFair2026-27/data/cron.err.log
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

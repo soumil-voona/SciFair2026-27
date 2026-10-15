@@ -1,0 +1,4 @@
+poll_id,poll_timestamp_utc,backend_name,http_status,latency_seconds,source_calibration_timestamp_utc,poll_outcome,payload_sha256,error_message
+df35ba04-378b-403b-bc41-684939044497,2026-10-13T04:28:07.428065+00:00,ibm_marrakesh,200,6.0315,2026-10-13T03:43:02+00:00,NEW_SNAPSHOT,70dbdff6b4b44652c3a80858aa182d952a75c3cc2e663e9411b12cbdf3da710c,
+6473b459-3ad6-44ed-8cf4-3c9de7c05d24,2026-10-13T04:28:07.428065+00:00,ibm_kingston,200,4.3215,2026-10-13T03:53:21+00:00,NEW_SNAPSHOT,be340ae97bdb1784475c3716abcc0cfe4c0932a1e8dd85cee0a8f564000e59bf,
+1b065aa7-327c-47c8-882d-5fc096eaff66,2026-10-13T04:28:07.428065+00:00,ibm_fez,200,3.2299,2026-10-13T03:27:07+00:00,NEW_SNAPSHOT,ff06207c0de4e80c7c7c5a2e803c7c63d332eb142924339ed47fa7444f7b6269,

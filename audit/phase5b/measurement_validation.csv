@@ -1,0 +1,10 @@
+circuit,layout,seed,cross_check_meas_map,ideal_reference,measured_value,absolute_error,status
+ghz_4q_seed1,"{0: 149, 1: 148, 2: 147, 3: 146}",1,True,1.0,1.0,2.22e-16,PASS
+ghz_4q_seed2,"{0: 149, 1: 148, 2: 147, 3: 146}",2,True,1.0,1.0,2.22e-16,PASS
+ghz_4q_seed3,"{0: 149, 1: 148, 2: 147, 3: 146}",3,True,1.0,1.0,2.22e-16,PASS
+qft_4q_seed1,"{0: 21, 1: 20, 2: 9, 3: 8}",1,True,1.0,1.0,3.33e-16,PASS
+qft_4q_seed2,"{0: 12, 1: 13, 2: 14, 3: 2}",2,True,1.0,1.0,4.44e-16,PASS
+qft_4q_seed3,"{0: 12, 1: 13, 2: 14, 3: 2}",3,True,1.0,1.0,4.44e-16,PASS
+asym_3q_init_0_1_2,"{0: 0, 1: 2, 2: 1}",42,True,1.0,1.0,2.22e-16,PASS
+asym_3q_init_10_11_12,"{0: 18, 1: 11, 2: 17}",42,True,1.0,1.0,7.77e-16,PASS
+asym_3q_init_20_21_22,"{0: 20, 1: 22, 2: 21}",42,True,1.0,1.0,2.22e-16,PASS

@@ -1,0 +1,4 @@
+backend_name,source_calibration_timestamp_utc,first_detected_poll_utc,num_qubits,num_couplers_directed,num_couplers_undirected,t2_flag_count,backend_version,raw_payload_path,stale_flag
+ibm_marrakesh,2026-10-13T03:43:02+00:00,2026-10-13T04:28:07.428065+00:00,156,352,176,1,2,data/prospective_raw/raw_ibm_marrakesh_2026-10-13T03-43-02+00-00.json.gz,False
+ibm_kingston,2026-10-13T03:53:21+00:00,2026-10-13T04:28:07.428065+00:00,156,352,176,0,2,data/prospective_raw/raw_ibm_kingston_2026-10-13T03-53-21+00-00.json.gz,False
+ibm_fez,2026-10-13T03:27:07+00:00,2026-10-13T04:28:07.428065+00:00,156,352,176,0,2,data/prospective_raw/raw_ibm_fez_2026-10-13T03-27-07+00-00.json.gz,False

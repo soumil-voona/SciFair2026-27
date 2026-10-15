@@ -1,0 +1,6 @@
+check,nominal_val,perturbed_val,active_channel_diff,restoration_verified,status,details
+channel_cptp_and_bounds,"T1=50us, T2=40us, r=3e-4",N/A,0.0,True,PASS,All 1Q and 2Q thermal and depolarizing channels verified CPTP; T2 clamped <= 2*T1
+mild_failure_active_channel,Obs=0.999619,Obs=0.999429,1.902974e-04,True,PASS,"Mild injection actively degrades T1/T2 and gate error, producing measurable drop in expectation"
+severe_failure_active_channel,Obs=0.999619,Obs=0.963551,3.606872e-02,True,PASS,Severe injection (T1=1us) produces large drop in expectation and cleanly restores to baseline
+edge_specific_cx_channel_influence,2Q_Obs=0.987947,2Q_Obs=0.981973,5.973874e-03,True,PASS,Coupling edge CX error and thermal relaxation actively affect 2Q composite channel
+readout_error_policy_documented,readout_error=0.01,"readout_error=0.015 (mild), 0.20 (severe)",0.0 (direct expectation),True,PASS,Direct density matrix tracing Tr(rho P) explicitly documented; readout error applies to shot sampling

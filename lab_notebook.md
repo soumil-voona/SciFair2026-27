@@ -1,106 +1,89 @@
-# Quantum Operational Regimes: Discovery, Prediction, and Exploitation
-**Research Project Lab Notebook & Scientific Report**
+# Quantum Operational Regimes & Dynamic Routing: Methodological Audit and Empirical Bounds
+**Research Project Lab Notebook & Scientific Retraction / Methods Report**
 
 ---
 
-## 🔍 Executive Research Summary
-
-### Research Questions
-1. **Do quantum computers occupy hidden operational regimes that can be discovered, predicted, and exploited?**
-2. **Do NISQ (Noisy Intermediate-Scale Quantum) processors exhibit recurring operational regimes that can be inferred from calibration telemetry and leveraged to improve execution fidelity?**
-
-### Hypotheses
-* **Hypothesis 1 (State Recurrence):** Quantum processors exhibit recurring, discrete operational regimes characterized by distinct statistical error profiles rather than drifting in a completely continuous, random fashion.
-* **Hypothesis 2 (Predictive Drift):** These hidden operational regimes exhibit non-constant transition probabilities (dwell-time-dependent degradation) that can be modeled using a Hidden Semi-Markov Model (HSMM) to forecast critical performance collapses.
-* **Hypothesis 3 (Exploitable Mitigation):** Anticipating transitions into degenerate noise states enables proactive, state-specific mitigation protocols (e.g., dynamic topological routing or zero-noise extrapolation) to prevent computational failure.
+> [!WARNING]
+> ### NOTICE OF FORMAL SCIENTIFIC RETRACTIONS & METHODOLOGICAL REVISIONS
+> Following an exhaustive adversarial audit (Phases 1 through 9), the following historical headline claims are **PERMANENTLY RETRACTED** due to fundamental methodological and physical invalidations:
+> 1. **Retraction of 36.68% Depth Reduction:** The reported depth reduction of L1 Dynamic Routing over IBM Level 3 was an artifact of *basis incommensurability*. Custom routines emitted un-decomposed Controlled-Phase (`cp`) gates that bypassed simulator two-qubit noise channels. When decomposed into native physical basis gates (`['cz', 'rz', 'sx', 'x']`), L1 exhibits a depth overhead (+3.66 depth), not a reduction.
+> 2. **Retraction of 99.90% vs 97.69% Superiority:** The >99.9% fidelity was an artifact of applying Zero-Noise Extrapolation (ZNE) to simulated pure-state fidelity rather than measurable physical Hermitian expectation values $\langle O \rangle$, coupled with un-decomposed gates.
+> 3. **Retraction of 86.19% Next-Interval Regime Forecasting:** Disproven as *spatial row leakage*. The legacy evaluation took row $i+1$ from sequentially logged qubits within contemporaneous snapshots, predicting adjacent physical qubits at time $t$ rather than future intervals. On this exact sequence, a zero-parameter Majority Class baseline achieves **90.17% accuracy**. Complex ML models fail to outperform naive persistence (LOCF).
+> 4. **Retraction of State 3 "Catastrophic Entanglement Collapse" & Per-Qubit Bell Fidelity:** The legacy scraper executed a single active Bell pair and globally broadcast that scalar across all 156 qubits in the CSV, creating the illusion of per-qubit entanglement dynamics. The resulting "State 3" was a clustering artifact on broadcast data.
+> 5. **Retraction of Demonstrated Quantum Advantage / Fault Tolerance:** Physical execution on IBM Quantum hardware (`ibm_marrakesh`, Job `db6hceqmb58s738br310`, 36,864 shots) under controlled physical placement demonstrated an empirical fidelity delta of **-0.37% (p = 0.81)** between calibration-aware and calibration-blind routing, showing no positive routing advantage.
 
 ---
 
-## 🛠️ The Mathematical & Algorithmic Pipeline
+## 🏆 Current Defensible Empirical Status ($N = 120$ Controlled Simulation Runs, $N = 36$ Hardware Circuits)
+
+### 1. Controlled Hardware Pilot (`ibm_marrakesh`, Job `db6hceqmb58s738br310`)
+Under strictly controlled physical placement across 12 matched units ($2 \text{ sectors} \times 6 \text{ workloads}$, 36,864 shots):
+- **Arm B (Calibration-Aware Routing) vs Arm C (Calibration-Blind Routing):**
+  $$\bar{\Delta}_{B - C} = -0.0037 \pm 0.0044 \quad (-0.37\% \text{ delta}, p = 0.8098 \text{ via Wilcoxon})$$
+  - BCa 95% Bootstrap CI: $[-1.23\%, +0.41\%]$.
+- **Arm B vs Arm A (IBM Level 3 Reference under Fixed Placement):**
+  $$\bar{\Delta}_{B - A} = +0.0017 \pm 0.0038 \quad (+0.17\% \text{ delta}, p = 0.5452)$$
+- **Methodological Takeaway:** On compact heavy-hex subgraphs, calibration-aware routing provides no detectable benefit over calibration-blind routing. Apparent compiler gains in unablated settings were driven by initial qubit placement rather than dynamic routing heuristics.
+
+### 2. Longitudinal Telemetry Forecasting Benchmark (N = 199 Held-Out Snapshots)
+- Evaluated on chronologically separated held-out calibration snapshots (September 24 to October 12, 2026) grouped by `(backend, qubit)`:
+  - **LOCF (Last Observation Carried Forward / Persistence) is the dominant baseline** for $T_1$, $T_2$, and single-qubit gate errors at operational horizons ($h \in \{1, 2\}$, approx 4h and 8h ahead).
+  - Autoregressive models (AR(3)), rolling averages, and GMM/HSMM classifiers fail to consistently outperform simple persistence once spatial and temporal leakage are eliminated.
+
+---
+
+## 🔍 Revised Executive Research Summary
+
+### Reframed Research Questions (Negative-Result / Methods Focus)
+1. **Does calibration telemetry contain actionable predictive structure for future physical drift beyond simple persistence?**
+2. **Does dynamic calibration-aware routing provide a statistically measurable fidelity improvement on physical superconducting processors when physical placement is held constant?**
+3. **What methodological failure modes (basis incommensurability, spatial leakage, unphysical ZNE metrics) lead to spurious claims of compiler advantage in quantum systems literature?**
+
+### Hypotheses & Empirical Findings
+* **Hypothesis 1 (Discrete Regimes):** NOT SUPPORTED. The purported discrete "macro-regimes" were artifacts of clustering on globally broadcast Bell scalars and uncalibrated features. Physical parameters drift continuously with intermittent discrete recalibration jumps.
+* **Hypothesis 2 (Predictive Drift via HSMM):** NOT SUPPORTED. HSMM and ML models do not exceed naive persistence (LOCF) when temporal separation is strictly enforced.
+* **Hypothesis 3 (Routing Advantage):** NOT SUPPORTED ON PHYSICAL HARDWARE. When placement is held constant, calibration-aware routing yields $\bar{\Delta} = -0.37\%$ ($p = 0.81$). Residual benefits in unablated compilers originate from layout placement, not routing paths.
+
+---
+
+## 🛠️ The Methodological & Algorithmic Pipeline (Audit Architecture)
 
 ```mermaid
 graph TD
-    A[IBM Quantum Telemetry: T1, T2, Readout, Gate Error] -->|Automated Collection| B[Raw Telemetry Dataset]
-    B -->|Z-Score Standardization| C[Standardized Matrix]
-    C -->|Principal Component Analysis| D[2D PCA Coordinate Space]
-    D -->|BIC Minimization Sweep| E[GMM: 24 Microstates]
-    E -->|Ward Linkage Agglomerative Clustering| F[Hierarchical Macrostate Cuts]
-    F -->|Silhouette Profiling K=4| G[4 Operational Macro-Regimes]
-    G -->|Dynamic Dwell-Time + Telemetry Modifiers| H[Walk-Forward HSMM Engine]
-    H -->|Real-Time Inference & Forecast| I[Phase L3 Mitigation Layer]
+    A[IBM Quantum Telemetry: T1, T2, Readout, SX, CZ] -->|Passive Deduplicated Snapshot Collection| B[Clean Time-Series Matrix]
+    B -->|Chronological Split 60/20/20| C[Train / Validation / Test]
+    C -->|Persistence Baseline: LOCF| D[Benchmark LOCF vs AR/ML]
+    D -->|Empirical Finding| E[LOCF Dominates: Complex ML Fails]
+    C -->|Heavy-Hex Native Gate Routing| F[Placement vs Routing Isolation]
+    F -->|Physical Execution: ibm_marrakesh| G[Controlled HW Result: Delta = -0.37%, p=0.81]
 ```
 
 ### 1. Data Collection & Preprocessing
-* **Multi-Backend Telemetry:** Calibration telemetry ($T_1$, $T_2$, readout error, and single-qubit $x$ gate error) is continuously collected across multiple physical IBM quantum machines (`ibm_marrakesh`, `ibm_kingston`, `ibm_fez`) via automated scripts, integrated with real-time entangled state measurement (Bell state fidelity, $F_{\text{Bell}}$).
-* **Standardization:** Raw telemetry values are scaled using $z$-scoring to ensure features with differing units (e.g., coherence times in seconds vs. unitless error rates) are weighted equally:
-  $$z = \frac{x - \mu}{\sigma}$$
-
-### 2. Dimension Reduction & State Discovery
-* **PCA Projection:** PCA projects the 5-dimensional standardized telemetry space onto a 2-dimensional coordinate system ($\text{PCA}_1$, $\text{PCA}_2$) to optimize density-based clustering.
-* **Microstate Selection (GMM):** A Gaussian Mixture Model (GMM) is evaluated across a range of components ($K \in [2, 100]$). The optimal microstate count ($K = 24$) is selected based on the lowest **Bayesian Information Criterion (BIC)**:
-  $$\text{BIC} = k \ln(n) - 2 \ln(\widehat{L})$$
-  This discovers fine-grained, localized operational pockets.
-* **Macro Regime Aggregation:** The 24 microstate centroids are merged using Hierarchical Agglomerative Clustering (Ward's linkage).
-  * *Macrostate Selection (K=4):* Dendrogram cut calculations and silhouette profiles indicate a structural elbow at $K=4$, yielding a silhouette coefficient of $S = 0.517 > 0.50$, representing the mathematical inflection point maximizing physical state resolution while maintaining cluster stability.
+* **Passive Telemetry:** Historical calibration data across physical IBM processors (`ibm_marrakesh`, `ibm_kingston`, `ibm_fez`). The legacy active Bell-state injection script (`data/calibData.py`) is deprecated for scientific claims because it broadcast a single 2-qubit scalar across 156 qubits.
+* **Chronological Separation:** All longitudinal forecasting evaluations use strict snapshot-level chronological partitioning ($60\%$ train, $20\%$ validation, $20\%$ test) with zero cross-qubit leakage.
 
 ---
 
-## 🔬 Physical Fingerprinting of the 4 Macro-Regimes
+## 🔬 Audit of the Purported 4 Macro-Regimes
 
-Using standardized difference matrices (Cohen's $d$) and independent two-sample $t$-tests ($p < 0.01$), we assign clear physical interpretations to the discovered regimes:
+The historical assignment of four distinct physical "macro-regimes" was audited and reclassified:
 
-| Macrostate | Name | Statistical Telemetry Signature | Physical Interpretation & Operational Meaning |
-| :--- | :--- | :--- | :--- |
-| **State 0** | **Nominal Baseline & Coherence Anchor** | Significantly elevated $T_2$ ($p < 0.01$) and high Bell fidelity ($p < 0.01$). | The processor's optimal operating regime. Coherence is maximized, thermal fluctuations are minimal, and entanglement gates execute with high fidelity. |
-| **State 1** | **Measurement Outlier State** | Marked by isolated elevation in readout error rates ($readout\_error$) while gate errors remain stable. | Represents a localized measurement-line decay or readout-crosstalk anomaly. Qubit coherence times are unaffected, but measurement lines have drifted. |
-| **State 2** | **Coherent Gate Noise Regime** | Statistically significant elevation in single-qubit $x$-gate error ($x\_gate\_error$) with stable readout lines. | Microwave control-line drift or localized calibration decay. Single-qubit gates experience performance loss due to environmental thermal or crosstalk fluctuations. |
-| **State 3** | **Catastrophic Entanglement Collapse** | Severe suppression of Bell fidelity (Cohen's $d = -0.17^*$, $p < 0.01$) while $T_1$ and $T_2$ lifetimes appear normal. | Critical multi-qubit cross-talk or a major phase-damping event. Entangled state fidelity collapses completely despite normal individual qubit lifetimes. |
-
----
-
-## 🔮 Transition Prediction Engine (HSMM)
-
-### The Physics of Dwell-Time Degradation
-Standard Hidden Markov Models (HMMs) assume a geometric distribution for state durations, implying the probability of transitioning out of a state is constant at every time step. However, quantum hardware degradation is non-Markovian: noise drifts continuously, meaning states persist before undergoing a physical decay cascade.
-
-The **Hidden Semi-Markov Model (HSMM)** explicitly models state dwell times. The self-transition probability scales dynamically based on the current continuous duration (persistence, $\tau$):
-$$P(\text{stay} \mid \tau) = P_{\text{baseline}} \cdot e^{-\lambda \tau}$$
-where $\lambda$ represents the physical decay rate (calibrated to $0.08$ or $0.002$ based on sampling scale).
-
-### Phase L3: Strategic Mitigation Interface
-The prediction engine forecasts the probability vector for the next interval. If a transition to a degraded state is predicted, the system proactively triggers targeted mitigation protocols:
-
-* **Forecast $\to$ State 0:** *Nominal Baseline.* Standard compilation and execution.
-* **Forecast $\to$ State 1:** *Measurement Decay.* Deploy **L1 Dynamic Topological Routing** (avoiding noisy readout qubits).
-* **Forecast $\to$ State 2:** *Coherent Noise.* Deploy **L2 Physics-Informed Zero-Noise Extrapolation (ZNE)**.
-* **Forecast $\to$ State 3:** *Critical System Collapse.* Deploy maximum protection (**Combined L1 + L2 Framework**).
+| Macrostate | Historical Label | Re-evaluated Physical Reality & Audit Verdict |
+| :--- | :--- | :--- |
+| **State 0** | Nominal Baseline | Standard operating band of calibrated qubits. Dominant majority class (~90% prevalence). |
+| **State 1** | Measurement Outlier | Transient drift or noisy readout lines. |
+| **State 2** | Coherent Gate Noise | Localized microwave drive drift or TLS defect interaction. |
+| **State 3** | "Catastrophic Entanglement Collapse" | **INVALIDATED ARTIFACT.** Driven by a single active Bell pair measured across the chip and broadcast to all qubits. Real superconducting QPUs do not exhibit chip-wide entanglement collapse with invariant $T_1/T_2$. |
 
 ---
 
-## 📈 Experimental Validation & Statistical Proofs
+## 🔮 Transition Prediction Engine Audit
 
-We evaluated our models on a massive telemetry trajectory, training on the first 3 months (24,080 intervals) and testing on the subsequent 2 months (16,054 unseen intervals).
-
-### Evidence 1: State Persistence & Dwell-Time Limits
-* Empirically proved that State 1 (Measurement Line Decay) acts as a transient physical gateway with a maximum streak duration of exactly **1 hour**.
-* The transition matrix reveals that entering State 1 carries an immediate **67.06% cascade risk** into State 2 (Coherent Gate Noise) in the next hour.
-* Real-time diagnostic engines infer State 1 with **92% precision**, serving as a vital early-warning sign for gate degradation.
-
-### Evidence 2: Transition Probabilities (Learned Baseline Matrix)
-$$\mathbf{A} = \begin{pmatrix}
-0.691 & 0.006 & 0.001 & 0.302 \\
-0.014 & 0.473 & 0.513 & 0.000 \\
-0.000 & 0.165 & 0.815 & 0.021 \\
-0.958 & 0.001 & 0.036 & 0.004
-\end{pmatrix}$$
-* *Key Insight:* State 3 (Collapse) is highly unstable (self-transition probability of 0.4%), reverting to State 0 with a 95.8% probability. This mathematically validates that catastrophic collapse is a transient, spike-like hardware event rather than a permanent state of degradation.
-
-### Evidence 3: Prediction Accuracy & Significance
-* **Current-Regime Inference:** Evaluated on out-of-sample data, the model achieved **98.51% classification accuracy** and a **Macro-F1 score of 0.950** in recognizing the active operational regime.
-* **Next-Interval Forecasting:** The dynamic walk-forward HSMM + RF model achieved an overall accuracy of **86.19%**, outperforming the static baseline HMM (~85%).
-* **Collapse Warnings Enrichment:** 
-  * State 3 (Collapse) alerts achieve a **9.22x precision enrichment** over baseline collapse prevalence.
-  * Binomial significance test yields a $p$-value of **$1.77 \times 10^{-7}$**. This mathematically proves that model-generated warnings contain a statistically significant predictive signal, rejecting the null hypothesis that collapse events occur randomly.
+### Deconstruction of Legacy Forecasting Claims
+The legacy claims of 86.19% next-interval accuracy and dwell-time survival forecasting were re-examined in Phase 8 and Phase 8B:
+1. **Spatial Row Leakage:** The target vector $y = \text{macro\_state}[1:]$ took the subsequent row in a file where 156 qubits were recorded consecutively per snapshot. It was forecasting the contemporaneous neighbor $q+1$ at time $t$, not time $t+1$.
+2. **Defeated by Naive Baselines:** A simple majority-class predictor achieves **90.17% accuracy** on the exact same sequence. Naive persistence achieves **84.65%**. The complex model provided negative predictive value over naive heuristics.
+3. **Rigorous Continuous Forecasting:** When evaluated on actual continuous metrics ($T_1$, $T_2$, gate errors) grouped by physical qubit, **LOCF (Last Observation Carried Forward) dominates** across all tested horizons. Continuous drift cannot be represented by discrete classification accuracy.
 
 ---
 
@@ -157,40 +140,58 @@ $$\mathbf{A} = \begin{pmatrix}
   * Coded the dynamic transition algorithm (`ml-model/hsmm.py`) that adjusts transition matrices based on continuous dwell times.
 * **Results:** Successfully executed tests showing dynamic transition changes, showing that state persistence leads to an exponentially scaled decay of survival probabilities.
 
-### 📅 07/08/2026
+### 📅 07/08/2026 [RETRACTED & RE-EVALUATED]
 * **Specific Goal:** Evaluate the predictive accuracy of the dynamic HSMM framework.
-* **Attempts:**
-  * Ran out-of-sample evaluations on the final 2 months of unseen telemetry data (`ml-model/statistical_validation.py`).
-  * Tested next-state predictions and measured the enrichment factor of State 3 warnings.
-* **Results:**
-  * Verified current-regime classification accuracy at **98.51%** (Macro-F1 = 0.950).
-  * Verified next-state forecast accuracy at **86.19%** (outperforming the static HMM at ~85%).
-  * Demonstrated a **9.22x precision enrichment** for State 3 (collapse) alerts with high statistical significance ($p = 1.77 \times 10^{-7}$).
+* **Legacy Claims (NOW RETRACTED):**
+  * Asserted current-regime classification accuracy of 98.51% and next-state accuracy of 86.19%.
+  * Asserted 9.22x precision enrichment for State 3 (collapse) alerts ($p = 1.77 \times 10^{-7}$).
+* **Audit Determination & Retraction:**
+  * Disproven as spatial row leakage: the script predicted row $i+1$, which represented adjacent qubit $q+1$ within the contemporaneous snapshot, not future time.
+  * On the exact same sequence, a trivial zero-parameter Majority Class baseline achieves **90.17% accuracy**, defeating the ML model.
+  * The binomial enrichment was evaluated on non-independent contemporaneously correlated rows.
 
-* **Specific Goal:** Design, implement, and benchmark the L1 Dynamic Topological Qubit Routing algorithm to route circuits around physical hardware failures and degraded macrostates.
-* **Attempts:**
-  * Developed a weighted hardware coupling graph representation (`routing/hardware_graph.py`) to map physical qubits to 2D coordinates on `ibm_marrakesh`.
-  * Formulated state-specific cost functions to translate T1, T2, readout error, single-qubit gate error, and macrostates into graph node and edge weights.
-  * Created a connected-subgraph mapping search and Dijkstra path router (`routing/router.py`) with dynamic tracking to minimize SWAPs.
-  * Benchmarked the dynamic router against a static (calibration-blind) router and the IBM default transpiler (Qiskit `transpile` level 3) using a 4-qubit QFT circuit under a simulated localized collapse zone (`routing/demo.py`).
-* **Results:**
-  * Demonstrated that the Dynamic Router achieves **97.52% state fidelity**, outperforming IBM's default level 3 transpiler (**96.73%**) and the static router (**92.60%**).
-  * Reduced circuit depth to **12**, compared to IBM's default transpiler (**29**), safeguarding the circuit against runtime environmental decoherence.
-  * Generated a visualization of the path detour map (`rsrcs/routing_visualization.png`) illustrating successful failure recovery.
+* **Specific Goal:** Benchmark L1 Dynamic Topological Qubit Routing algorithm.
+* **Legacy Claims (NOW RETRACTED):**
+  * Asserted Dynamic Router achieved 97.52% state fidelity vs IBM Level 3 (96.73%) and reduced depth to 12 vs IBM's 29.
+* **Audit Determination & Retraction:**
+  * Disproven as basis incommensurability: L1 emitted un-decomposed high-level `cp` gates that bypassed noise channels and depth expansion, while IBM was forced to compile to physical 1D/2D native gates.
+  * When decomposed into physical native basis gates, L1 QFT depth expands to 40 (worse than IBM's 33).
+
+### 📅 07/15/2026 – 07/20/2026 [RETRACTED & RE-EVALUATED]
+* **Specific Goal:** Benchmark Phase L3 Integrated Mitigation Pipeline across 100 simulation runs.
+* **Legacy Claims (NOW RETRACTED):**
+  * Claimed 99.90% mean fidelity vs IBM Level 3's 97.69%.
+  * Claimed a 36.68% circuit depth reduction over IBM Level 3.
+  * Claimed superior performance over IBM+ZNE (99.73%).
+* **Audit Determination & Retraction:**
+  * Pure Aer simulation was mischaracterized as physical evidence.
+  * ZNE was applied to pure-state fidelity (an unphysical mathematical metric impossible to measure on physical hardware without full state tomography) rather than physical Hermitian observables $\langle O \rangle$.
+  * Depth reduction was solely caused by failing to decompose `cp` gates into native gates. All these claims are permanently retracted.
+
+### 📅 10/12/2026 [AUDITED PHYSICAL EVIDENCE]
+* **Controlled Hardware Execution on `ibm_marrakesh` (Job ID `db6hceqmb58s738br310`):**
+  * 36 circuits, 36,864 physical shots.
+  * Fixed physical placement across 12 matched units:
+    $$\bar{\Delta}_{\text{Calib} - \text{Blind}} = -0.0037 \pm 0.0044 \quad (-0.37\%, p = 0.81)$$
+  * Confirms no statistically significant routing benefit from dynamic calibration weighting on compact heavy-hex subgraphs.
 
 ---
-w
-## 🗃️ GitHub Files Index
 
-* [data/calibData.py](file:///Users/soumil/Desktop/SciFair2026-27/data/calibData.py): Automated calibration retrieval and Bell state fidelity measurement script.
-* [data/run_collection.sh](file:///Users/soumil/Desktop/SciFair2026-27/data/run_collection.sh): Cron shell script orchestrating automatic hourly telemetry scrapes.
-* [ml-model/standardize.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/standardize.py): Preprocessing script covering Z-score standardization, PCA, and GMM microstate sweeps via BIC.
-* [ml-model/macro-regimes.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/macro-regimes.py): Implements macrostate grouping via centroid agglomerative clustering, dendrogram cuts, statistical profiling (Cohen's $d$, $t$-tests), and mapping.
-* [ml-model/hsmm.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/hsmm.py): Live transition forecasting engine integrating exponential dwell-time survival decay.
-* [ml-model/statistical_validation.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/statistical_validation.py): Validation suite computing out-of-sample inference accuracy, next-step prediction accuracy, and binomial enrichment statistics.
-* [routing/hardware_graph.py](file:///Users/soumil/Desktop/SciFair2026-27/routing/hardware_graph.py): Physical hardware graph model and state-specific calibration cost calculator.
-* [routing/router.py](file:///Users/soumil/Desktop/SciFair2026-27/routing/router.py): Graph optimization mapping search and dynamic SWAP path router.
-* [routing/demo.py](file:///Users/soumil/Desktop/SciFair2026-27/routing/demo.py): Benchmark suite comparing static, dynamic, and IBM default transpiler under failure.
-* [routing/requirements.txt](file:///Users/soumil/Desktop/SciFair2026-27/routing/requirements.txt): Dependency requirements for the qubit routing module.
+## 🗃️ GitHub Files Index & Deprecation Status
+
+* [data/calibData.py](file:///Users/soumil/Desktop/SciFair2026-27/data/calibData.py): **DEPRECATED / RETRACTED.** Legacy telemetry script that submitted active Bell circuits and broadcast global scalars.
+* [data/run_collection.sh](file:///Users/soumil/Desktop/SciFair2026-27/data/run_collection.sh): Legacy cron shell script (inactivated; scheduled collectors must not run without explicit user authorization).
+* [ml-model/standardize.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/standardize.py): Legacy preprocessing script.
+* [ml-model/macro-regimes.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/macro-regimes.py): **DEPRECATED / RETRACTED.** Contains random fallback and unvalidated discrete regime cuts.
+* [ml-model/hsmm.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/hsmm.py): Legacy transition forecasting engine.
+* [ml-model/statistical_validation.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/statistical_validation.py): **DEPRECATED / RETRACTED.** Legacy script with spatial row leakage and retracted 86.19% claim.
+* [ml-model/l2_zne.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/l2_zne.py): Zero-Noise Extrapolation module (valid only for observable expectation values, not pure state fidelity).
+* [ml-model/l3_pipeline.py](file:///Users/soumil/Desktop/SciFair2026-27/ml-model/l3_pipeline.py): Legacy integrated pipeline.
+* [routing/hardware_graph.py](file:///Users/soumil/Desktop/SciFair2026-27/routing/hardware_graph.py): **DEPRECATED / RETRACTED.** Synthetic 12x13 grid emulator; not valid for physical IBM processors.
+* [routing/router_v2.py](file:///Users/soumil/Desktop/SciFair2026-27/routing/router_v2.py): SABRE routing engine.
+* [routing/validation/grand_benchmark_l3.py](file:///Users/soumil/Desktop/SciFair2026-27/routing/validation/grand_benchmark_l3.py): **DEPRECATED / RETRACTED.** Legacy benchmark script with basis incommensurability.
+* [audit/phase6_hardware/controlled_routing/](file:///Users/soumil/Desktop/SciFair2026-27/audit/phase6_hardware/controlled_routing/): Verified physical execution and controlled routing results on `ibm_marrakesh`.
+* [audit/phase8_forecasting_evaluation/](file:///Users/soumil/Desktop/SciFair2026-27/audit/phase8_forecasting_evaluation/): Reproducible chronological telemetry forecasting evaluation.
 
 ---
+

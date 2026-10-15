@@ -1,18 +1,42 @@
+"""
+================================================================================
+LEGACY_NOT_FOR_SCIENTIFIC_CLAIMS
+================================================================================
+DEPRECATED / RETRACTED COMPONENT:
+This module implements a synthetic 12x13 Cartesian grid emulator (156 qubits)
+and synthetic 2Q error heuristics. It does NOT represent physical IBM Quantum
+processor topologies (heavy-hex lattice) or physical native two-qubit couplers.
+All claims of compiler superiority or fault-tolerant routing derived from this
+synthetic grid are INVALID and PERMANENTLY RETRACTED.
+
+For validated physical experiments, use the heavy-hex coupling map and direct
+native edge calibrations (see audit/phase6_hardware/real_hardware_l1_router.py).
+================================================================================
+"""
+
+import warnings
+warnings.warn(
+    "QuantumHardwareGraph is a legacy synthetic 12x13 grid model and MUST NOT be used "
+    "for scientific claims or QPU benchmarks.",
+    DeprecationWarning,
+    stacklevel=2
+)
+
 import numpy as np
 import pandas as pd
 import networkx as nx
 
 class QuantumHardwareGraph:
     """
-    Represents the physical quantum hardware processor as a weighted graph.
-    Nodes are physical qubits, and edges are two-qubit couplings.
+    [LEGACY_NOT_FOR_SCIENTIFIC_CLAIMS]
+    Represents a synthetic 12x13 grid emulator for historical testing only.
     """
     def __init__(self, backend_name="ibm_marrakesh", num_qubits=156, width=12, height=13):
         self.backend_name = backend_name
         self.num_qubits = num_qubits
         self.width = width
         self.height = height
-        self.graph = nx.Graph()
+        self.graph = nx.DiGraph()
         
         # Build 2D grid coupling map
         self._build_grid_topology()
@@ -39,11 +63,13 @@ class QuantumHardwareGraph:
                     v = y * self.width + (x + 1)
                     if v < self.num_qubits:
                         self.graph.add_edge(u, v)
+                        self.graph.add_edge(v, u)
                 # Down neighbor
                 if y + 1 < self.height:
                     v = (y + 1) * self.width + x
                     if v < self.num_qubits:
                         self.graph.add_edge(u, v)
+                        self.graph.add_edge(v, u)
 
     def load_calibration_data(self, dataset_path, timestamp=None):
         """
@@ -78,12 +104,13 @@ class QuantumHardwareGraph:
         for _, row in df_slice.iterrows():
             q = int(row["qubit"])
             if q < self.num_qubits:
+                m_state = int(row["Macro_State"]) if ("Macro_State" in row and pd.notna(row["Macro_State"])) else 0
                 self.qubit_properties[q] = {
                     "T1": float(row["T1"]) if pd.notna(row["T1"]) else 1e-4,
                     "T2": float(row["T2"]) if pd.notna(row["T2"]) else 1e-4,
                     "readout_error": float(row["readout_error"]) if pd.notna(row["readout_error"]) else 0.01,
                     "x_gate_error": float(row["x_gate_error"]) if pd.notna(row["x_gate_error"]) else 0.0003,
-                    "Macro_State": int(row["Macro_State"]) if pd.notna(row["Macro_State"]) else 0
+                    "Macro_State": m_state
                 }
                 
         # Compute graph node and edge weights based on calibration and macrostates
@@ -144,8 +171,8 @@ class QuantumHardwareGraph:
             state_u = props_u.get("Macro_State", 0)
             state_v = props_v.get("Macro_State", 0)
             
-            # Estimate 2-qubit (CX) error as 10x single-qubit error
-            cx_error = 10.0 * max(gate_u, gate_v)
+            # Estimate 2-qubit (CX) error as 10x single-qubit error of the target + 2x control
+            cx_error = 10.0 * gate_v + 2.0 * gate_u
             
             # Apply gate noise multipliers
             state_mult = 1.0
@@ -156,15 +183,14 @@ class QuantumHardwareGraph:
             # If either qubit is collapsed, the link is practically unusable
             if state_u == 3 or state_v == 3:
                 edge_penalty = 100.0
+                # explicitly remove the edge in DiGraph if severe? 
+                # Better to just give it huge penalty so routing avoids it.
                 
             # Edge weight represents the routing cost (lower is better)
-            # Additive cost = negative logarithm of survival probability
-            # We use an approximation: -log(1 - error) approx error (for small error)
-            # scaled by state-specific severity multipliers
             weight = cx_error * state_mult + edge_penalty + 0.01  # 0.01 base hop cost
             
             self.graph.edges[u, v]["weight"] = weight
-            self.graph.edges[u, v]["error"] = min(0.99, cx_error * state_mult)
+            self.graph.edges[u, v]["error"] = min(0.99, cx_error)
 
     def get_qubit_properties(self, q):
         return self.qubit_properties.get(q, {})
@@ -174,3 +200,12 @@ class QuantumHardwareGraph:
         
     def get_edge_weight(self, u, v):
         return self.graph.edges[u, v]["weight"]
+
+if __name__ == "__main__":
+    import os
+    import sys
+    if os.environ.get("ALLOW_LEGACY_REPRODUCTION") != "1":
+        print("ERROR: routing/hardware_graph.py is quarantined legacy code.", file=sys.stderr)
+        print("Direct execution refused without explicit environment override: ALLOW_LEGACY_REPRODUCTION=1", file=sys.stderr)
+        sys.exit(1)
+    print("Legacy QuantumHardwareGraph initialized.")

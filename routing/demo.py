@@ -1,554 +1,484 @@
+"""
+================================================================================
+LEGACY_NOT_FOR_SCIENTIFIC_CLAIMS
+================================================================================
+DEPRECATED / RETRACTED SIMULATION HARNESS:
+This module runs a legacy synthetic simulation harness using QuantumHardwareGraph
+(the synthetic 12x13 grid) and synthetic noise injection.
+It is preserved strictly for historical code archiving.
+It MUST NOT be used for scientific claims, figures, or benchmark results.
+For validated physical benchmarks on IBM Quantum hardware, refer to
+audit/phase6_hardware/controlled_routing/.
+================================================================================
+"""
+
+import warnings
+warnings.warn(
+    "routing/demo.py is a legacy simulation script based on synthetic grid models. "
+    "NOT FOR SCIENTIFIC CLAIMS.",
+    DeprecationWarning,
+    stacklevel=2
+)
+
 import os
+import sys
 import numpy as np
 import pandas as pd
+import random
 import networkx as nx
-import matplotlib.pyplot as plt
+import argparse
+import itertools
+from scipy.stats import ttest_rel, wilcoxon
+import scipy.stats as st
+import warnings
+warnings.filterwarnings('ignore')
+
 from qiskit import QuantumCircuit, transpile
 from qiskit.transpiler import Target, InstructionProperties
-from qiskit.circuit.library import IGate, RZGate, SXGate, XGate, CXGate, Measure, SwapGate
-from qiskit.quantum_info import DensityMatrix, Statevector, Kraus, state_fidelity
+from qiskit.circuit.library import IGate, RZGate, SXGate, XGate, CXGate, Measure
+from qiskit.circuit.random import random_circuit
 from qiskit.circuit import Parameter
-import sys
-import os
+
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'ml-model')))
 try:
-    from l2_weighted_mitigation import train_mitigation_model, predict_l2_mitigated_fidelity
-except ImportError:
-    pass
+    from l2_weighted_mitigation import train_mitigation_model  # type: ignore
+except ImportError as e:
+    print("Failed to import from ml-model: " + str(e))
 
 from hardware_graph import QuantumHardwareGraph
-from router import GraphPlacementRouter
+from router_v2 import GraphPlacementRouterV2 as GraphPlacementRouter
+from simulator import evaluate_circuit_metrics
 
-# =====================================================================
-# 1. SETUP DEPOLARIZING & READOUT NOISE CHANNELS
-# =====================================================================
-def get_1q_depolarizing_channel(p):
-    if p <= 0:
-        return Kraus([np.eye(2)])
-    p = min(0.99, p)
-    K0 = np.sqrt(1 - p) * np.eye(2)
-    K1 = np.sqrt(p/3) * np.array([[0, 1], [1, 0]])
-    K2 = np.sqrt(p/3) * np.array([[0, -1j], [1j, 0]])
-    K3 = np.sqrt(p/3) * np.array([[1, 0], [0, -1]])
-    return Kraus([K0, K1, K2, K3])
+def build_logical_circuit(ctype, num_qubits, seed):
+    if ctype == 'qft':
+        qc = QuantumCircuit(num_qubits)
+        for i in range(num_qubits):
+            qc.h(i)
+            for j in range(i + 1, num_qubits):
+                qc.cp(np.pi / (2 ** (j - i)), i, j)
+        qc.barrier()
+        qc.measure_all()
+        return qc
+    elif ctype == 'ghz':
+        qc = QuantumCircuit(num_qubits)
+        qc.h(0)
+        for i in range(num_qubits - 1):
+            qc.cx(i, i+1)
+        qc.barrier()
+        qc.measure_all()
+        return qc
+    elif ctype == 'random':
+        qc = random_circuit(num_qubits, depth=num_qubits, measure=True, seed=seed)
+        return qc
+    return None
 
-def get_2q_depolarizing_channel(p):
-    if p <= 0:
-        return Kraus([np.eye(4)])
-    p = min(0.99, p)
-    I = np.eye(2)
-    X = np.array([[0, 1], [1, 0]])
-    Y = np.array([[0, -1j], [1j, 0]])
-    Z = np.array([[1, 0], [0, -1]])
-    paulis = [I, X, Y, Z]
+def build_target(hw_graph, use_calibration=True):
+    target = Target(num_qubits=hw_graph.num_qubits)
     
-    kraus_ops = []
-    # K0
-    kraus_ops.append(np.sqrt(1 - p) * np.kron(I, I))
-    # K1..K15
-    for i in range(4):
-        for j in range(4):
-            if i == 0 and j == 0:
-                continue
-            op = np.kron(paulis[i], paulis[j])
-            kraus_ops.append(np.sqrt(p/15) * op)
-    return Kraus(kraus_ops)
-
-def get_readout_channel(p):
-    if p <= 0:
-        return Kraus([np.eye(2)])
-    p = min(0.99, p)
-    K0 = np.sqrt(1 - p) * np.eye(2)
-    K1 = np.sqrt(p) * np.array([[0, 1], [1, 0]])
-    return Kraus([K0, K1])
-
-# =====================================================================
-# 2. SUBSYSTEM NOISY QUANTUM SIMULATOR
-# =====================================================================
-def run_subsystem_simulation(physical_circuit, initial_layout, hw_graph, num_logical, include_noise=True, include_readout=False):
-    """
-    Simulates the physical circuit on a logical M-qubit subsystem.
-    Tracks active layout dynamically and applies calibration-dependent noise.
-    """
-    noisy_logical_qc = QuantumCircuit(num_logical)
+    i_props, rz_props, sx_props, x_props, measure_props = {}, {}, {}, {}, {}
     
-    # Active layout tracking maps logical index -> physical index
-    active_layout = initial_layout.copy()
-    
-    # Inverse map physical index -> logical index
-    physical_to_logical = {p: None for p in range(hw_graph.num_qubits)}
-    for l, p in active_layout.items():
-        physical_to_logical[p] = l
+    for q in range(hw_graph.num_qubits):
+        props = hw_graph.get_qubit_properties(q) if use_calibration else {}
+        err_x = props.get("x_gate_error", 0.0003) if use_calibration else 0.0003
+        err_readout = props.get("readout_error", 0.01) if use_calibration else 0.01
         
-    for instruction in physical_circuit.data:
-        op = instruction.operation
-        name = op.name
-        qubits = instruction.qubits
+        i_props[(q,)] = InstructionProperties(error=0.0)
+        rz_props[(q,)] = InstructionProperties(error=0.0)
+        sx_props[(q,)] = InstructionProperties(error=err_x)
+        x_props[(q,)] = InstructionProperties(error=err_x)
+        measure_props[(q,)] = InstructionProperties(error=err_readout)
         
-        if name == 'measure' or name == 'barrier':
-            continue
-            
-        if len(qubits) == 1:
-            # Single qubit operation
-            p = physical_circuit.find_bit(qubits[0]).index
-            l = physical_to_logical[p]
-            if l is None:
-                continue
-                
-            noisy_logical_qc.append(op, [l])
-            
-            if include_noise and name != 'rz':
-                err = hw_graph.get_qubit_properties(p).get("x_gate_error", 0.0003)
-                noisy_logical_qc.append(get_1q_depolarizing_channel(err), [l])
-                
-        elif len(qubits) == 2:
-            p0 = physical_circuit.find_bit(qubits[0]).index
-            p1 = physical_circuit.find_bit(qubits[1]).index
-            l0 = physical_to_logical[p0]
-            l1 = physical_to_logical[p1]
-            
-            if name == 'swap':
-                # Swap tracking
-                physical_to_logical[p0] = l1
-                physical_to_logical[p1] = l0
-                if l0 is not None:
-                    active_layout[l0] = p1
-                if l1 is not None:
-                    active_layout[l1] = p0
-                    
-                if l0 is not None and l1 is not None:
-                    # Do NOT apply an algorithmic swap to the logical state.
-                    # Routing SWAPs just move the physical location of the logical qubits.
-                    if include_noise:
-                        err_cx = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                        err_swap = 1.0 - (1.0 - err_cx) ** 3
-                        noisy_logical_qc.append(get_2q_depolarizing_channel(err_swap), [l0, l1])
-                else:
-                    # Move single active qubit and apply SWAP noise
-                    active_l = l0 if l0 is not None else l1
-                    if active_l is not None and include_noise:
-                        err_cx = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                        err_swap = 1.0 - (1.0 - err_cx) ** 3
-                        noisy_logical_qc.append(get_1q_depolarizing_channel(err_swap), [active_l])
-                        
-            else:
-                if l0 is not None and l1 is not None:
-                    noisy_logical_qc.append(op, [l0, l1])
-                    if include_noise:
-                        err_2q = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                        noisy_logical_qc.append(get_2q_depolarizing_channel(err_2q), [l0, l1])
-                        
-    # Apply measurement readout errors at the end
-    if include_noise and include_readout:
-        for l in range(num_logical):
-            p = active_layout[l]
-            err_readout = hw_graph.get_qubit_properties(p).get("readout_error", 0.01)
-            noisy_logical_qc.append(get_readout_channel(err_readout), [l])
-            
-    return noisy_logical_qc
-
-def evaluate_circuit_metrics(physical_circuit, initial_layout, hw_graph, num_logical, qc_ideal, l2_model=None, l2_scaler=None):
-    """
-    Computes all benchmark metrics for the physical transpiled circuit.
-    """
-    # 1. Quantum State Fidelity
-    # Generate ideal statevector from the original logical circuit (sans measurements)
-    qc_ideal_clean = qc_ideal.remove_final_measurements(inplace=False)
-    psi_ideal = Statevector.from_instruction(qc_ideal_clean)
-    
-    # Generate noisy output density matrix (do NOT include classical readout error)
-    qc_noisy = run_subsystem_simulation(physical_circuit, initial_layout, hw_graph, num_logical, include_noise=True, include_readout=False)
-    rho_noisy = DensityMatrix.from_instruction(qc_noisy)
-    
-    # Calculate fidelity F = <psi|rho|psi>
-    fidelity = np.real(rho_noisy.expectation_value(psi_ideal.to_operator()))
-    
-    # 1.5 L2 Mitigated Fidelity Prediction
-    l2_mitigated_fidelity = None
-    if l2_model is not None and l2_scaler is not None:
-        # Extract average error properties for the layout
-        t1s, t2s, readouts, x_gates = [], [], [], []
-        active_qubits = set(initial_layout.values())
-        for instruction in physical_circuit.data:
-            for q in instruction.qubits:
-                p = physical_circuit.find_bit(q).index
-                active_qubits.add(p)
-                
-        for q in active_qubits:
-            props = hw_graph.get_qubit_properties(q)
-            t1s.append(props.get("T1", 1e-4))
-            t2s.append(props.get("T2", 1e-4))
-            readouts.append(props.get("readout_error", 0.01))
-            x_gates.append(props.get("x_gate_error", 0.0003))
-            
-        # We compute a preliminary base_success_prob to feed the algorithm
-        base_success_prob = 1.0
-        for instruction in physical_circuit.data:
-            op = instruction.operation
-            qubits = instruction.qubits
-            name = op.name
-            if len(qubits) == 1 and name != 'rz':
-                p = physical_circuit.find_bit(qubits[0]).index
-                err = hw_graph.get_qubit_properties(p).get("x_gate_error", 0.0003)
-                base_success_prob *= (1.0 - err)
-            elif len(qubits) == 2:
-                p0 = physical_circuit.find_bit(qubits[0]).index
-                p1 = physical_circuit.find_bit(qubits[1]).index
-                if name == 'swap':
-                    err_cx = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                    err_swap = 1.0 - (1.0 - err_cx) ** 3
-                    base_success_prob *= (1.0 - err_swap)
-                else:
-                    err = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                    base_success_prob *= (1.0 - err)
-        for p in initial_layout.values():
-            err_readout = hw_graph.get_qubit_properties(p).get("readout_error", 0.01)
-            base_success_prob *= (1.0 - err_readout)
-
-        l2_mitigated_fidelity = predict_l2_mitigated_fidelity(
-            l2_model, l2_scaler, 
-            np.mean(t1s), np.mean(t2s), np.mean(readouts), np.mean(x_gates),
-            base_success_prob=base_success_prob, num_qubits=num_logical
-        )
-    
-    # 2. Circuit Depth
-    depth = physical_circuit.depth()
-    
-    # 3. Number of SWAP gates
-    num_swaps = physical_circuit.count_ops().get('swap', 0)
-    
-    # 4. Success Probability (analytical estimation)
-    p_success = 1.0
-    for instruction in physical_circuit.data:
-        op = instruction.operation
-        qubits = instruction.qubits
-        name = op.name
+    target.add_instruction(IGate(), i_props)
+    target.add_instruction(RZGate(Parameter('theta')), rz_props)
+    target.add_instruction(SXGate(), sx_props)
+    target.add_instruction(XGate(), x_props)
+    target.add_instruction(Measure(), measure_props)
         
-        if len(qubits) == 1:
-            if name != 'rz':
-                p = physical_circuit.find_bit(qubits[0]).index
-                err = hw_graph.get_qubit_properties(p).get("x_gate_error", 0.0003)
-                p_success *= (1.0 - err)
-        elif len(qubits) == 2:
-            p0 = physical_circuit.find_bit(qubits[0]).index
-            p1 = physical_circuit.find_bit(qubits[1]).index
-            if name == 'swap':
-                err_cx = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                err_swap = 1.0 - (1.0 - err_cx) ** 3
-                p_success *= (1.0 - err_swap)
-            else:
-                err = hw_graph.graph.edges[p0, p1]["error"] if hw_graph.graph.has_edge(p0, p1) else 0.01
-                p_success *= (1.0 - err)
-                
-    # Readout errors
-    # Find final positions
-    active_layout = initial_layout.copy()
-    physical_to_logical = {p: None for p in range(hw_graph.num_qubits)}
-    for l, p in active_layout.items():
-        physical_to_logical[p] = l
-        
-    for instruction in physical_circuit.data:
-        op = instruction.operation
-        qubits = instruction.qubits
-        if op.name == 'swap':
-            p0 = physical_circuit.find_bit(qubits[0]).index
-            p1 = physical_circuit.find_bit(qubits[1]).index
-            l0 = physical_to_logical[p0]
-            l1 = physical_to_logical[p1]
-            physical_to_logical[p0] = l1
-            physical_to_logical[p1] = l0
-            if l0 is not None: active_layout[l0] = p1
-            if l1 is not None: active_layout[l1] = p0
-            
-    for l in range(num_logical):
-        p = active_layout[l]
-        err_readout = hw_graph.get_qubit_properties(p).get("readout_error", 0.01)
-        p_success *= (1.0 - err_readout)
-        
-    # 5. Estimated Total Execution Error
-    total_error = 1.0 - p_success
-    
-    return {
-        "Fidelity": fidelity,
-        "L1_L2_Mitigated_Fidelity": l2_mitigated_fidelity,
-        "Depth": depth,
-        "SWAPs": num_swaps,
-        "SuccessProb": p_success,
-        "ExecutionError": total_error
-    }
-
-# =====================================================================
-# 3. BUILD QUANTUM FOURIER TRANSFORM (QFT) TEST CIRCUIT
-# =====================================================================
-def build_qft_circuit(num_qubits):
-    qc = QuantumCircuit(num_qubits)
-    for i in range(num_qubits):
-        qc.h(i)
-        for j in range(i + 1, num_qubits):
-            qc.cp(np.pi / (2 ** (j - i)), i, j)
-    qc.barrier()
-    qc.measure_all()
-    return qc
-
-# =====================================================================
-# 4. MAIN BENCHMARK ENGINE
-# =====================================================================
-def main():
-    print("=== L1 DYNAMIC TOPOLOGICAL ROUTER BENCHMARK ===")
-    
-    try:
-        print("\nLoading L2 Weighted Mitigation Model...")
-        l2_model, l2_scaler = train_mitigation_model()
-    except NameError:
-        print("\nL2 Module not found. Running without mitigation.")
-        l2_model, l2_scaler = None, None
-    
-    # Initialize hardware graph (ibm_marrakesh 12x13 grid)
-    hw = QuantumHardwareGraph(backend_name="ibm_marrakesh", num_qubits=156, width=12, height=13)
-    
-    # Load calibration data
-    dataset_path = "../rsrcs/df_with_states.csv"
-    hw.load_calibration_data(dataset_path)
-    
-    # =====================================================================
-    # SIMULATE HARDWARE FAILURE INJECTING A CRITICAL COLLAPSE DECAY ZONE
-    # =====================================================================
-    # We set a localized block of qubits to State 3 (Catastrophic Collapse)
-    # this will block the natural path between layout positions
-    failure_zone = [29, 30, 31, 32, 41, 42, 43, 44, 53, 54, 55, 56]
-    print(f"\n💥 INJECTING LOCAL HARDWARE FAILURE: Physical qubits {failure_zone} entered State 3 (Collapse).")
-    for q in failure_zone:
-        hw.qubit_properties[q]["Macro_State"] = 3
-        hw.qubit_properties[q]["readout_error"] = 0.50
-        hw.qubit_properties[q]["x_gate_error"] = 0.05
-        
-    hw.update_weights()
-    
-    # Build a 4-qubit QFT logical circuit
-    num_logical = 4
-    logical_qc = build_qft_circuit(num_logical)
-    logical_qc.remove_final_measurements()
-    print(f"Created a {num_logical}-qubit logical QFT circuit. Ops: {logical_qc.count_ops()}")
-    
-    # Decompose logical circuit to native basis before routing
-    print("\nDecomposing logical circuit into native basis before routing...")
-    logical_qc = transpile(logical_qc, basis_gates=['rz', 'sx', 'x', 'cx'], optimization_level=3)
-
-    
-    # =====================================================================
-    # ROUTER IMPLEMENTATIONS
-    # =====================================================================
-    router = GraphPlacementRouter(hw, beta=5.0)
-    
-    # 1. Custom Router (Calibration-Blind / Static)
-    print("\nCompiling with Custom Router (Calibration-Blind / Static)...")
-    static_layout = router.find_optimal_mapping(logical_qc, use_calibration=False)
-    static_physical_qc, static_swaps, _ = router.route_circuit(logical_qc, static_layout, use_calibration=False)
-    print(f"Static Initial Layout: {static_layout}")
-    print(f"Static ROUTE COMPLETE. Inserted {static_swaps} SWAP gates.")
-    
-    # 2. Custom Router (Calibration-Aware / Dynamic)
-    print("\nCompiling with Custom Router (Calibration-Aware / Dynamic)...")
-    dynamic_layout = router.find_optimal_mapping(logical_qc, use_calibration=True)
-    dynamic_physical_qc, dynamic_swaps, _ = router.route_circuit(logical_qc, dynamic_layout, use_calibration=True)
-    print(f"Dynamic Initial Layout: {dynamic_layout}")
-    print(f"Dynamic ROUTE COMPLETE. Inserted {dynamic_swaps} SWAP gates.")
-    
-    # 3. IBM Default Transpiler (Qiskit transpile with Target)
-    print("\nCompiling with IBM Default Transpiler (Qiskit target-aware)...")
-    # Build target object for Qiskit transpile
-    target = Target(num_qubits=hw.num_qubits)
-    target.add_instruction(IGate(), {(q,): InstructionProperties(error=0.0) for q in range(hw.num_qubits)})
-    target.add_instruction(RZGate(Parameter('theta')), {(q,): InstructionProperties(error=0.0) for q in range(hw.num_qubits)})
-    target.add_instruction(SXGate(), {(q,): InstructionProperties(error=hw.get_qubit_properties(q).get("x_gate_error", 0.0003)) for q in range(hw.num_qubits)})
-    target.add_instruction(XGate(), {(q,): InstructionProperties(error=hw.get_qubit_properties(q).get("x_gate_error", 0.0003)) for q in range(hw.num_qubits)})
-    
-    # Add CX gates for coupling edges
     cx_errors = {}
-    swap_errors = {}
-    for u, v in hw.graph.edges:
-        cx_err = hw.graph.edges[u, v]["error"]
+    for u, v in hw_graph.graph.edges:
+        if use_calibration:
+            cx_err = hw_graph.graph.edges[u, v].get("error", 0.01)
+        else:
+            cx_err = 0.01
         cx_errors[(u, v)] = InstructionProperties(error=cx_err)
-        cx_errors[(v, u)] = InstructionProperties(error=cx_err)
-        
-        swap_err = 1.0 - (1.0 - cx_err) ** 3
-        swap_errors[(u, v)] = InstructionProperties(error=swap_err)
-        swap_errors[(v, u)] = InstructionProperties(error=swap_err)
         
     target.add_instruction(CXGate(), cx_errors)
-    target.add_instruction(SwapGate(), swap_errors)
-    target.add_instruction(Measure(), {(q,): InstructionProperties(error=hw.get_qubit_properties(q).get("readout_error", 0.01)) for q in range(hw.num_qubits)})
-    
-    # Run Qiskit transpilation
-    qiskit_physical_qc = transpile(logical_qc, target=target, optimization_level=3)
-    
-    # Extract Qiskit's initial layout mapping
-    virtual_bits_dict = qiskit_physical_qc._layout.initial_layout.get_virtual_bits()
-    qiskit_layout = {}
-    for k, v in virtual_bits_dict.items():
-        if getattr(k, 'register', None) and k.register.name == 'q':
-            qiskit_layout[k.index] = v
-    if not qiskit_layout:
-        # Fallback if names changed
-        qiskit_layout = {i: v for i, (k, v) in enumerate(virtual_bits_dict.items()) if i < 4}
-    
-    print(f"IBM Default Initial Layout: {qiskit_layout}")
-    print(f"IBM Default ROUTE COMPLETE. Inserted {qiskit_physical_qc.count_ops().get('swap', 0)} SWAP gates.")
-    
-    # =====================================================================
-    # NATIVE BASIS DECOMPOSITION
-    # (Since we now decompose pre-routing, the physical circuits are already in the native basis. 
-    # Qiskit's optimization_level=3 does its own full mapping, so we leave it as is.)
-    # =====================================================================
+    return target
 
-    # =====================================================================
-    # METRICS EVALUATION
-    # =====================================================================
-    print("\nCircuit gate counts (to check for decomposition differences):")
-    print("Static QC counts:", dict(static_physical_qc.count_ops()))
-    print("Dynamic QC counts:", dict(dynamic_physical_qc.count_ops()))
-    print("Qiskit QC counts:", dict(qiskit_physical_qc.count_ops()))
-
-    print("\nComputing benchmark metrics...")
-    metrics_static = evaluate_circuit_metrics(static_physical_qc, static_layout, hw, num_logical, logical_qc, l2_model, l2_scaler)
-    metrics_dynamic = evaluate_circuit_metrics(dynamic_physical_qc, dynamic_layout, hw, num_logical, logical_qc, l2_model, l2_scaler)
-    metrics_qiskit = evaluate_circuit_metrics(qiskit_physical_qc, qiskit_layout, hw, num_logical, logical_qc, l2_model, l2_scaler)
+def generate_scenario_metadata(hw, location, rng):
+    nodes = list(hw.graph.nodes())
+    degrees = dict(hw.graph.degree())
     
-    # =====================================================================
-    # DISPLAY COMPARISON RESULTS
-    # =====================================================================
-    def fmt_fid(m):
-        return f"{m['Fidelity']*100:.2f}%"
+    if location == 'high_degree':
+        center = max(nodes, key=lambda n: degrees[n])
+    elif location == 'edge':
+        edge_nodes = [n for n, d in degrees.items() if d <= 2]
+        center = rng.choice(edge_nodes) if edge_nodes else rng.choice(nodes)
+    else:
+        center = rng.choice(nodes)
         
-    def fmt_l2_fid(m):
-        if m.get('L1_L2_Mitigated_Fidelity') is not None:
-            return f"{m['L1_L2_Mitigated_Fidelity']*100:.2f}%"
-        return "N/A"
+    lengths = nx.single_source_shortest_path_length(hw.graph, center, cutoff=2)
+    failure_zone = list(lengths.keys())
+    return center, failure_zone
 
-    results_df = pd.DataFrame({
-        "Metric": [
-            "Actual Quantum State Fidelity",
-            "Circuit Depth",
-            "Number of Inserted SWAPs",
-            "Estimated Total Exec Error",
-            "Analytical Success Prob"
-        ],
-        "Static (Blind)": [
-            fmt_fid(metrics_static),
-            metrics_static['Depth'],
-            metrics_static['SWAPs'],
-            f"{metrics_static['ExecutionError']*100:.2f}%",
-            f"{metrics_static['SuccessProb']*100:.2f}%"
-        ],
-        "IBM Default": [
-            fmt_fid(metrics_qiskit),
-            metrics_qiskit['Depth'],
-            metrics_qiskit['SWAPs'],
-            f"{metrics_qiskit['ExecutionError']*100:.2f}%",
-            f"{metrics_qiskit['SuccessProb']*100:.2f}%"
-        ],
-        "L1 Dynamic Router": [
-            fmt_fid(metrics_dynamic),
-            metrics_dynamic['Depth'],
-            metrics_dynamic['SWAPs'],
-            f"{metrics_dynamic['ExecutionError']*100:.2f}%",
-            f"{metrics_dynamic['SuccessProb']*100:.2f}%"
-        ],
-        "L1 + L2 Combined": [
-            fmt_l2_fid(metrics_dynamic),
-            metrics_dynamic['Depth'],
-            metrics_dynamic['SWAPs'],
-            f"{metrics_dynamic['ExecutionError']*100:.2f}%",
-            f"{metrics_dynamic['SuccessProb']*100:.2f}%"
-        ]
-    })
-
-    print("\n" + "="*105)
-    print("                           ROUTING & MITIGATION PERFORMANCE COMPARISON")
-    print("="*105)
-    print(results_df.to_string(index=False))
-    print("="*105)
+def inject_regional_failure(hw, severity, center):
+    lengths = nx.single_source_shortest_path_length(hw.graph, center, cutoff=2)
+    failure_zone = list(lengths.keys())
     
-    # =====================================================================
-    # PATH ROUTING DETOUR PLOT (VISUALIZATION)
-    # =====================================================================
-    plt.figure(figsize=(10, 8))
-    
-    # Plot physical qubits as coordinates
-    node_colors = []
-    node_x = []
-    node_y = []
-    
-    for node in hw.graph.nodes:
-        x = hw.graph.nodes[node]['x']
-        y = hw.graph.nodes[node]['y']
-        state = hw.graph.nodes[node]['Macro_State']
-        node_x.append(x)
-        node_y.append(y)
+    snapshot = {}
+    for q in failure_zone:
+        snapshot[q] = dict(hw.qubit_properties[q])
         
-        if state == 0:
-            node_colors.append('#2ecc71')  # Nominal green
-        elif state == 1:
-            node_colors.append('#e67e22')  # Measurement orange
-        elif state == 2:
-            node_colors.append('#9b59b6')  # Gate error purple
-        elif state == 3:
-            node_colors.append('#e74c3c')  # Collapsed red
+        mult = 1.0
+        state = 0
+        if severity == 'mild':
+            mult = 1.5
+            state = 1
+        elif severity == 'moderate':
+            mult = 5.0
+            state = 2
+        elif severity == 'severe':
+            mult = 20.0
+            state = 3
+        elif severity == 'collapse':
+            mult = 100.0
+            state = 3
             
-    # Draw connections
-    for u, v in hw.graph.edges:
-        x_coords = [hw.graph.nodes[u]['x'], hw.graph.nodes[v]['x']]
-        y_coords = [hw.graph.nodes[u]['y'], hw.graph.nodes[v]['y']]
-        plt.plot(x_coords, y_coords, color='#d2d7d9', alpha=0.5, zorder=1)
+        hw.qubit_properties[q]["readout_error"] = min(0.99, hw.qubit_properties[q]["readout_error"] * mult)
+        hw.qubit_properties[q]["x_gate_error"] = min(0.99, hw.qubit_properties[q]["x_gate_error"] * mult)
+        if state == 3:
+            hw.qubit_properties[q]["T1"] = 1e-6
+            hw.qubit_properties[q]["T2"] = 1e-6
+        hw.qubit_properties[q]["Macro_State"] = state
+            
+    hw.update_weights()
+    return failure_zone, snapshot, center
+
+def calculate_cohens_dz(x, y):
+    diff = x - y
+    return np.mean(diff) / (np.std(diff, ddof=1) + 1e-9)
+
+def bootstrap_ci(data, n_bootstraps=1000, ci=0.95):
+    bootstrapped_means = [np.mean(np.random.choice(data, size=len(data), replace=True)) for _ in range(n_bootstraps)]
+    lower = np.percentile(bootstrapped_means, (1 - ci) / 2 * 100)
+    upper = np.percentile(bootstrapped_means, (1 + ci) / 2 * 100)
+    return lower, upper
+
+def get_qiskit_layout(qc, num_logical):
+    try:
+        virtual_bits_dict = qc._layout.initial_layout.get_virtual_bits()
+        layout = {}
+        for k, v in virtual_bits_dict.items():
+            if getattr(k, 'register', None) and k.register.name == 'q' and k.index < num_logical:
+                layout[k.index] = v
+        if not layout or len(layout) < num_logical:
+            virtual_bits = list(virtual_bits_dict.keys())
+            layout = {i: virtual_bits_dict[virtual_bits[i]] for i in range(num_logical)}
+        return layout
+    except Exception:
+        return {i: i for i in range(num_logical)}
+
+def count_failed_qubits_used(layout, failure_zone):
+    return sum(1 for q in layout.values() if q in failure_zone)
+
+def get_edge_stats(qc, hw, use_calibration=True):
+    errors = []
+    for inst in qc.data:
+        op_name = inst.operation.name
+        if op_name in ['cx', 'swap']:
+            qargs = inst.qubits
+            u = qc.find_bit(qargs[0]).index
+            v = qc.find_bit(qargs[1]).index
+            if use_calibration:
+                err = hw.graph.edges[u, v].get("error", 0.01) if hw.graph.has_edge(u, v) else 0.01
+            else:
+                err = 0.01
+            num_cxs = 3 if op_name == 'swap' else 1
+            for _ in range(num_cxs):
+                errors.append(err)
+    if not errors:
+        return 0.0, 0.0
+    return np.mean(errors), np.max(errors)
+
+def run_benchmarks(args):
+    print("=== ISEF FAULT-ADAPTIVE ROUTING BENCHMARK ===")
+    print(f"Mode: {'FAST' if args.fast else 'FULL'} | Seed: {args.seed}")
+    
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    
+    try:
+        print("\nTraining Hardware-Aware Fidelity Predictor...")
+        l2_model, l2_scaler = train_mitigation_model()
+    except Exception as e:
+        print(f"L2 Module failed: {e}. Running without prediction.")
+        l2_model, l2_scaler = None, None
         
-    # Draw nodes
-    plt.scatter(node_x, node_y, c=node_colors, s=120, edgecolors='#333333', linewidths=0.8, zorder=2)
+    hw = QuantumHardwareGraph(backend_name="ibm_marrakesh", num_qubits=156, width=12, height=13)
+    dataset_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'rsrcs', 'df_with_states.csv'))
+    hw.load_calibration_data(dataset_path)
     
-    # Identify path routing comparison between logical qubit 0 and 3
-    # Look at the path chosen to route CNOT(0, 3)
-    p_start_static = static_layout[0]
-    p_end_static = static_layout[3]
-    p_start_dynamic = dynamic_layout[0]
-    p_end_dynamic = dynamic_layout[3]
+    if args.fast:
+        circuits = ['qft', 'ghz']
+        sizes = [4, 6]
+        severities = ['moderate', 'collapse']
+        locations = ['random']
+        reps = 2
+    else:
+        circuits = ['qft', 'ghz', 'random']
+        sizes = [4, 6, 8, 10, 12]
+        severities = ['mild', 'moderate', 'severe', 'collapse']
+        locations = ['high_degree', 'edge', 'random']
+        reps = 5
+        
+    combinations = list(itertools.product(circuits, sizes, severities, locations))
+    total_trials = len(combinations) * reps
     
-    path_static = nx.shortest_path(hw.graph, source=p_start_static, target=p_end_static, weight=None)
-    path_dynamic = nx.shortest_path(hw.graph, source=p_start_dynamic, target=p_end_dynamic, weight="weight")
+    print("\nPhase 1: Generating Scenarios...")
+    scenarios = []
+    trial_idx = 1
+    for ctype, num_qubits, severity, location in combinations:
+        for rep in range(reps):
+            trial_seed = args.seed + trial_idx
+            scenario_seed = args.seed + trial_idx
+            circuit_seed = args.seed + 100000 + trial_idx
+            rng = random.Random(scenario_seed)
+            center, failure_zone = generate_scenario_metadata(hw, location, rng)
+            
+            scenarios.append({
+                'Trial_ID': trial_idx,
+                'Seed': trial_seed,
+                'Circuit_Seed': circuit_seed,
+                'Scenario_Seed': scenario_seed,
+                'Circuit': ctype,
+                'Qubits': num_qubits,
+                'Severity': severity,
+                'Location': location,
+                'Failure_Center': center,
+                'Failure_Zone': failure_zone,
+                'Failure_Zone_Size': len(failure_zone)
+            })
+            trial_idx += 1
+            
+    print("Phase 2: Saving Manifest...")
+    manifest_df = pd.DataFrame([{k: v for k, v in s.items() if k != 'Failure_Zone'} for s in scenarios])
+    manifest_path = os.path.abspath(os.path.join(os.path.dirname(__file__), f"benchmark_manifest_{'fast' if args.fast else 'full'}.csv"))
+    manifest_df.to_csv(manifest_path, index=False)
+    print(f"Manifest saved to {manifest_path}")
+
+    print("\nPhase 3: Evaluating Routing Strategies...")
+    results_path = os.path.abspath(os.path.join(os.path.dirname(__file__), f"benchmark_results_{'fast' if args.fast else 'full'}.csv"))
     
-    # Draw static path (blind - goes through collapsed nodes)
-    static_path_x = [hw.graph.nodes[node]['x'] for node in path_static]
-    static_path_y = [hw.graph.nodes[node]['y'] for node in path_static]
-    plt.plot(static_path_x, static_path_y, color='#3498db', linestyle='--', linewidth=3, label='Static Router Path (Blind)', zorder=3)
-    plt.scatter([static_path_x[0], static_path_x[-1]], [static_path_y[0], static_path_y[-1]], color='#2980b9', s=180, edgecolors='black', marker='X', zorder=5)
+    completed_trials = set()
+    if os.path.exists(results_path):
+        try:
+            existing_df = pd.read_csv(results_path)
+            if 'Trial_ID' in existing_df.columns:
+                completed_trials = set(existing_df['Trial_ID'].tolist())
+                print(f"Found existing results for {len(completed_trials)} trials. Resuming...")
+        except Exception:
+            pass
+            
+    for i, s in enumerate(scenarios):
+        trial_idx = s['Trial_ID']
+        if trial_idx in completed_trials:
+            continue
+        circuit_seed = s['Circuit_Seed']
+        ctype = s['Circuit']
+        num_qubits = s['Qubits']
+        severity = s['Severity']
+        center = s['Failure_Center']
+        failure_zone = s['Failure_Zone']
+        
+        logical_qc = build_logical_circuit(ctype, num_qubits, seed=circuit_seed)
+        logical_qc = transpile(logical_qc, basis_gates=['rz', 'sx', 'x', 'cx'], optimization_level=1)
+        
+        target_unaware = build_target(hw, use_calibration=False)
+        qc_unaware = transpile(logical_qc, target=target_unaware, optimization_level=1)
+        layout_unaware = get_qiskit_layout(qc_unaware, num_qubits)
+        
+        target_calib = build_target(hw, use_calibration=True)
+        qc_calib = transpile(logical_qc, target=target_calib, optimization_level=1)
+        layout_calib = get_qiskit_layout(qc_calib, num_qubits)
+        
+
+        
+        _, snapshot, _ = inject_regional_failure(hw, severity, center)
+        
+        try:
+            router = GraphPlacementRouter(hw, beta=5.0)
+            l1_layout = router.find_optimal_mapping(logical_qc, use_calibration=True)
+            qc_l1, l1_swaps, _, routing_history = router.route_circuit(logical_qc, l1_layout, use_calibration=True)
+            
+            avg_cx_err_l1, max_cx_err_l1 = get_edge_stats(qc_l1, hw, use_calibration=True)
+            met_l1 = evaluate_circuit_metrics(qc_l1, l1_layout, hw, num_qubits, logical_qc, l2_model, l2_scaler, noise_model='thermal_relaxation')
+            
+            l1_fid = met_l1['Simulated_Fidelity']
+            failed_l1 = count_failed_qubits_used(l1_layout, failure_zone)
+            l1_depth = qc_l1.depth()
+            
+            l1_ops = qc_l1.count_ops()
+            l1_cx = l1_ops.get('cx', 0)
+            l1_swap = l1_ops.get('swap', 0)
+            l1_equivalent_cx = l1_cx + 3 * l1_swap
+            
+        except TimeoutError as e:
+            print(f"Warning: {e}")
+            l1_fid = float('nan')
+            failed_l1 = float('nan')
+            l1_depth = float('nan')
+            l1_cx = float('nan')
+            l1_swap = float('nan')
+            l1_equivalent_cx = float('nan')
+            avg_cx_err_l1 = float('nan')
+            max_cx_err_l1 = float('nan')
+        
+        target_post = build_target(hw, use_calibration=True)
+        qc_post = transpile(logical_qc, target=target_post, optimization_level=1)
+        layout_post = get_qiskit_layout(qc_post, num_qubits)
+        
+        # get_edge_stats reads physical hardware indices directly from transpiled circuit qubits
+        avg_cx_err_base, max_cx_err_base = get_edge_stats(qc_unaware, hw, use_calibration=False)
+        avg_cx_err_calib, max_cx_err_calib = get_edge_stats(qc_calib, hw, use_calibration=True)
+        avg_cx_err_post, max_cx_err_post = get_edge_stats(qc_post, hw, use_calibration=True)
+
+        met_unaware = evaluate_circuit_metrics(qc_unaware, layout_unaware, hw, num_qubits, logical_qc, l2_model, l2_scaler, noise_model='thermal_relaxation')
+        met_calib = evaluate_circuit_metrics(qc_calib, layout_calib, hw, num_qubits, logical_qc, l2_model, l2_scaler, noise_model='thermal_relaxation')
+        met_post = evaluate_circuit_metrics(qc_post, layout_post, hw, num_qubits, logical_qc, l2_model, l2_scaler, noise_model='thermal_relaxation')
+        
+        f_post = met_post['Simulated_Fidelity']
+        
+        s.update({
+            'Base_Fidelity': met_unaware['Simulated_Fidelity'],
+            'StaticCalib_Fidelity': met_calib['Simulated_Fidelity'],
+            'L1_Fidelity': l1_fid,
+            'PostFailureCalib_Fidelity': f_post,
+            
+            'Delta_L1_StaticCalib': l1_fid - met_calib['Simulated_Fidelity'],
+            
+            'Failed_Qubits_Base': count_failed_qubits_used(layout_unaware, failure_zone),
+            'Failed_Qubits_StaticCalib': count_failed_qubits_used(layout_calib, failure_zone),
+            'Failed_Qubits_L1': failed_l1,
+            'Failed_Qubits_PostFailureCalib': count_failed_qubits_used(layout_post, failure_zone),
+            
+            'Base_Depth': qc_unaware.depth(),
+            'StaticCalib_Depth': qc_calib.depth(),
+            'L1_Depth': l1_depth,
+            'PostFailureCalib_Depth': qc_post.depth(),
+            
+            'Base_CX': qc_unaware.count_ops().get('cx', 0),
+            'StaticCalib_CX': qc_calib.count_ops().get('cx', 0),
+            'L1_CX': l1_cx,
+            'L1_SWAPs': l1_swap,
+            'L1_Equivalent_CX': l1_equivalent_cx,
+            'PostFailureCalib_CX': qc_post.count_ops().get('cx', 0),
+            
+            'Avg_CX_Err_Base': avg_cx_err_base,
+            'Avg_CX_Err_StaticCalib': avg_cx_err_calib,
+            'Avg_CX_Err_L1': avg_cx_err_l1,
+            'Avg_CX_Err_PostFailureCalib': avg_cx_err_post,
+            
+            'Max_CX_Err_Base': max_cx_err_base,
+            'Max_CX_Err_StaticCalib': max_cx_err_calib,
+            'Max_CX_Err_L1': max_cx_err_l1,
+            'Max_CX_Err_PostFailureCalib': max_cx_err_post,
+            
+            'Failure_Zone_Size': len(failure_zone),
+            'Failure_Zone_Ratio': len(failure_zone) / hw.num_qubits,
+            'Failure_Zone': ','.join(map(str, failure_zone))
+        })
+
+        s_df = pd.DataFrame([s])
+        s_df.to_csv(results_path, mode='a', header=not os.path.exists(results_path), index=False)
+        
+        for q, props in snapshot.items():
+            hw.qubit_properties[q] = dict(props)
+        hw.update_weights()
+        
+        print(f"Trial {trial_idx}/{total_trials} | {ctype.upper()} {num_qubits}Q | Sev: {severity} | Calib: {met_calib['Simulated_Fidelity']:.3f} -> L1: {l1_fid:.3f}")
+
+    print("\nPhase 4: Statistical Analysis...")
+    metrics_df = pd.read_csv(results_path)
+    print(f"Saved results to {results_path}")
     
-    # Draw dynamic path (detour around failures)
-    dynamic_path_x = [hw.graph.nodes[node]['x'] for node in path_dynamic]
-    dynamic_path_y = [hw.graph.nodes[node]['y'] for node in path_dynamic]
-    plt.plot(dynamic_path_x, dynamic_path_y, color='#2ecc71', linestyle='-', linewidth=4, label='Dynamic Router Path (Ours)', zorder=4)
-    plt.scatter([dynamic_path_x[0], dynamic_path_x[-1]], [dynamic_path_y[0], dynamic_path_y[-1]], color='#27ae60', s=180, edgecolors='black', marker='D', zorder=5)
+    print("\n--- OVERALL STATISTICAL RESULTS ---")
+    means = metrics_df[['Base_Fidelity', 'StaticCalib_Fidelity', 'L1_Fidelity', 'PostFailureCalib_Fidelity']].mean()
+    print(means)
     
-    # Style and label plot
-    plt.title("L1 Topological Routing Qubit Detour Map\n[Failure Recovery: Detouring around Collapsed Zone (Red)]", fontsize=12, fontweight='bold', pad=15)
-    plt.xlabel("Hardware Graph Grid X-coordinate", fontweight='bold')
-    plt.ylabel("Hardware Graph Grid Y-coordinate", fontweight='bold')
-    plt.grid(True, linestyle=':', alpha=0.6)
+    print("\n--- PAIRED EFFECT (L1 vs StaticCalib) ---")
+    diff = metrics_df['L1_Fidelity'] - metrics_df['StaticCalib_Fidelity']
+    mean_delta = diff.mean()
+    median_delta = diff.median()
+    win_rate = (diff > 0).mean() * 100
+    dz = calculate_cohens_dz(metrics_df['L1_Fidelity'], metrics_df['StaticCalib_Fidelity'])
     
-    # Create custom legend entries
-    from matplotlib.lines import Line2D
-    legend_elements = [
-        Line2D([0], [0], marker='o', color='w', markerfacecolor='#2ecc71', markersize=10, label='Qubit: State 0 (Nominal)'),
-        Line2D([0], [0], marker='o', color='w', markerfacecolor='#e67e22', markersize=10, label='Qubit: State 1 (Readout Decay)'),
-        Line2D([0], [0], marker='o', color='w', markerfacecolor='#9b59b6', markersize=10, label='Qubit: State 2 (Gate Noise)'),
-        Line2D([0], [0], marker='o', color='w', markerfacecolor='#e74c3c', markersize=10, label='Qubit: State 3 (Collapsed Zone)'),
-        Line2D([0], [0], color='#3498db', linestyle='--', lw=3, label='Static Router Path (Blind)'),
-        Line2D([0], [0], color='#2ecc71', linestyle='-', lw=4, label='Dynamic Router Path (Ours)')
-    ]
-    plt.legend(handles=legend_elements, loc='upper right', framealpha=0.9)
-    plt.tight_layout()
+    ci = st.t.interval(0.95, len(diff)-1, loc=np.mean(diff), scale=st.sem(diff))
+    boot_ci = bootstrap_ci(diff.values)
     
-    os.makedirs("rsrcs", exist_ok=True)
-    plt.savefig("rsrcs/routing_visualization.png", dpi=150)
-    print("\n✅ Saved path routing detour visualization to: rsrcs/routing_visualization.png")
-    plt.close()
+    print(f"Mean Delta: {mean_delta:+.3f}")
+    print(f"Median Delta: {median_delta:+.3f}")
+    print(f"95% CI: [{ci[0]:+.3f}, {ci[1]:+.3f}]")
+    print(f"Bootstrap 95% CI: [{boot_ci[0]:+.3f}, {boot_ci[1]:+.3f}]")
+    print(f"L1 Win Rate: {win_rate:.1f}%")
+    print(f"Cohen's dz: {dz:.3f}")
+    
+    post_diff = metrics_df['PostFailureCalib_Fidelity'] - metrics_df['L1_Fidelity']
+    post_gap_mean = post_diff.mean()
+    post_gap_median = post_diff.median()
+    post_gap_ci = st.t.interval(0.95, len(post_diff)-1, loc=np.mean(post_diff), scale=st.sem(post_diff))
+    
+    # Normalized regret
+    post_base_diff = metrics_df['PostFailureCalib_Fidelity'] - metrics_df['StaticCalib_Fidelity']
+    # Avoid division by zero
+    valid_mask = post_base_diff > 1e-6
+    if valid_mask.any():
+        normalized_regret = (post_diff[valid_mask] / post_base_diff[valid_mask]).mean()
+    else:
+        normalized_regret = float('nan')
+        
+    print(f"\n--- POST-FAILURE CALIBRATION EVALUATION ---")
+    print(f"Mean PostFailureCalib Gap: {post_gap_mean:.4f}")
+    print(f"Median PostFailureCalib Gap: {post_gap_median:.4f}")
+    print(f"95% CI Gap: [{post_gap_ci[0]:.4f}, {post_gap_ci[1]:.4f}]")
+    print(f"Normalized Regret: {normalized_regret:.4f}")
+    
+    if len(metrics_df) > 1:
+        t_stat, p_val_t = ttest_rel(metrics_df['StaticCalib_Fidelity'], metrics_df['L1_Fidelity'])
+        if len(diff[diff != 0]) > 0:
+            w_stat, p_val_w = wilcoxon(metrics_df['StaticCalib_Fidelity'], metrics_df['L1_Fidelity'])
+        else:
+            w_stat, p_val_w = float('nan'), float('nan')
+            
+        print(f"\nPaired T-test p-value: {p_val_t:.4e}")
+        print(f"Wilcoxon Signed-Rank p-value: {p_val_w:.4e}")
+        
+    print("\n--- CONDITION-LEVEL ANALYSIS ---")
+    grouped = metrics_df.groupby(['Circuit', 'Qubits', 'Severity', 'Location'])
+    summary = grouped['Delta_L1_StaticCalib'].agg(['mean', 'median', 'std', 'count'])
+    print(summary.to_string())
+    
+    try:
+        import statsmodels.formula.api as smf
+        print("\n--- FACTORIAL OLS MODEL (Delta_L1_StaticCalib) ---")
+        model = smf.ols('Delta_L1_StaticCalib ~ C(Severity) * C(Circuit) + C(Severity) * Qubits + C(Severity) * C(Location) + C(Circuit) * Qubits', data=metrics_df).fit()
+        print(model.summary().tables[1])
+    except ImportError:
+        print("\n[statsmodels not installed, skipping factorial OLS model]")
 
 if __name__ == '__main__':
-    main()
+    if os.environ.get("ALLOW_LEGACY_REPRODUCTION") != "1":
+        print("ERROR: routing/demo.py is quarantined legacy code.", file=sys.stderr)
+        print("Direct execution refused without explicit environment override: ALLOW_LEGACY_REPRODUCTION=1", file=sys.stderr)
+        sys.exit(1)
+    parser = argparse.ArgumentParser(description="ISEF Fault-Adaptive Routing Benchmark")
+    parser.add_argument('--fast', action='store_true', help="Run reduced factorial benchmark for fast iteration")
+    parser.add_argument('--full', action='store_true', help="Run the complete factorial benchmark")
+    parser.add_argument('--seed', type=int, default=20260829, help="Random seed for deterministic runs")
+    args = parser.parse_args()
+    
+    if args.fast and args.full:
+        parser.error("--fast and --full cannot be used together")
+    if not args.fast and not args.full:
+        args.full = True
+        
+    run_benchmarks(args)

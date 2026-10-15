@@ -1,0 +1,11 @@
+[Unit]
+Description=SciFair 2026-27 Prospective Quantum Telemetry Schedule (Every 4 Hours UTC)
+
+[Timer]
+# Run every 4 hours aligned with IBM Quantum calibration cycles
+OnCalendar=*-*-* 02,06,10,14,18,22:00:00 UTC
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

@@ -10,7 +10,7 @@ from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import KFold, cross_validate
+from sklearn.model_selection import TimeSeriesSplit, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
@@ -139,7 +139,7 @@ def build_models():
 
 
 def evaluate_models(models, X, y):
-    cv = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    cv = TimeSeriesSplit(n_splits=5)
     rows = []
     for name, model in models.items():
         scores = cross_validate(
@@ -639,8 +639,69 @@ def save_real_circuit_plot(real_circuit_df, output_dir):
     plt.close()
 
 
+def train_mitigation_model():
+    df, dataset_path = load_ibm_calibration_dataset()
+    features = calibration_feature_columns(df)
+    model_df = clean_dataset(df, features)
+    
+    if "timestamp" in model_df.columns:
+        model_df = model_df.sort_values(by="timestamp").reset_index(drop=True)
+        
+    X = model_df[features]
+    y = model_df[TARGET]
+
+    models = build_models()
+    cv_results = evaluate_models(models, X, y)
+
+    best_name = cv_results.iloc[0]["model"]
+    best_model = clone(models[best_name])
+    best_model.fit(X, y)
+
+    importance_df = extract_feature_importance(best_model, X, y, features)
+    
+    scaler = MinMaxScaler()
+    feature_order = importance_df["feature"].tolist()
+    noise_features = X[feature_order].copy()
+    for col in noise_features.columns:
+        if col.lower() in {"t1", "t2", "avg_t1", "avg_t2"}:
+            noise_features[col] = -noise_features[col]
+    scaler.fit(noise_features)
+
+    return {"model": best_model, "importance_df": importance_df, "features": features, "feature_order": feature_order}, scaler
+
+def predict_l2_mitigated_fidelity(l2_model_dict, l2_scaler, t1, t2, readout, x_gate, base_success_prob, num_qubits):
+    model = l2_model_dict["model"]
+    importance_df = l2_model_dict["importance_df"]
+    features = l2_model_dict["features"]
+    feature_order = l2_model_dict["feature_order"]
+    
+    # Create a dummy row based on averages
+    row = {}
+    for f in features:
+        fl = f.lower()
+        if "t1" in fl: row[f] = t1
+        elif "t2" in fl: row[f] = t2
+        elif "readout" in fl: row[f] = readout
+        elif "gate" in fl: row[f] = x_gate
+        else: row[f] = 0.0 # fallback
+
+    df_single = pd.DataFrame([row])[feature_order]
+    
+    # Compute score
+    for col in df_single.columns:
+        if col.lower() in {"t1", "t2", "avg_t1", "avg_t2"}:
+            df_single[col] = -df_single[col]
+            
+    scaled = l2_scaler.transform(df_single)
+    weights = importance_df.set_index("feature").loc[feature_order, "weight"].to_numpy()
+    score = np.asarray(scaled @ weights).ravel()[0]
+    
+    # Predict fidelity and apply correction
+    pred_raw = model.predict(pd.DataFrame([row])[features])[0]
+    return float(correction_from_noise_score(base_success_prob, score))
+
 def main():
-    print("=== L2: Weighted Mitigation Algorithm ===")
+    print("=== L2: Hardware-Aware Fidelity Predictor ===")
     print("Constraint: calibration/error features only; states and temporal hidden-state features excluded.")
 
     df, dataset_path = load_ibm_calibration_dataset()

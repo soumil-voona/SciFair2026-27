@@ -1,0 +1,2 @@
+job_id,backend,simulator,circuits_count,shots_per_circuit,total_shots,submission_utc,completion_utc,elapsed_seconds,status
+db6hceqmb58s738br310,ibm_marrakesh,False,36,1024,36864,2026-10-12T17:17:46.906538+00:00,2026-10-12T17:18:08.405993+00:00,20.63,COMPLETED

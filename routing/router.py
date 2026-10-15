@@ -64,9 +64,14 @@ class GraphPlacementRouter:
             node_scores = {p: self.hw.get_node_score(p) for p in physical_nodes}
             # Shortest path distances in the weighted hardware graph
             path_lengths = dict(nx.all_pairs_dijkstra_path_length(self.hw.graph, weight="weight"))
+            # Scale beta up drastically because weighted distances are very small (~0.01)
+            # We want the cost of a SWAP (extra hop) to strongly outweigh minor node score differences,
+            # unless a node is catastrophically collapsed (score > 50).
+            effective_beta = self.beta * 50.0
         else:
             node_scores = {p: 1.0 for p in physical_nodes}
             path_lengths = dict(nx.all_pairs_shortest_path_length(self.hw.graph))
+            effective_beta = self.beta
             
         # Select best physical nodes as potential seeds (e.g. top 25 cleanest)
         sorted_physical = sorted(physical_nodes, key=lambda p: node_scores[p])
@@ -114,7 +119,7 @@ class GraphPlacementRouter:
                             edge_weight = logical_graph.edges[l, neighbor]["weight"]
                             comm_cost += edge_weight * dist
                             
-                    total_p_cost = node_cost + self.beta * comm_cost
+                    total_p_cost = node_cost + effective_beta * comm_cost
                     if total_p_cost < min_p_cost:
                         min_p_cost = total_p_cost
                         best_p = p
@@ -140,7 +145,7 @@ class GraphPlacementRouter:
                 p_v = mapping[v]
                 dist = path_lengths[p_u].get(p_v, 999.0)
                 edge_weight = logical_graph.edges[u, v]["weight"]
-                total_cost += self.beta * edge_weight * dist
+                total_cost += effective_beta * edge_weight * dist
                 
             if total_cost < best_cost:
                 best_cost = total_cost
@@ -152,13 +157,13 @@ class GraphPlacementRouter:
         iterations = 2
         for _ in range(iterations):
             # Forward pass
-            _, _, final_forward = self.route_circuit(circuit, current_mapping, use_calibration)
+            _, _, final_forward, _ = self.route_circuit(circuit, current_mapping, use_calibration)
             
             # Reverse circuit
             rev_circuit = circuit.reverse_ops()
             
             # Backward pass starting from final_forward
-            _, _, final_backward = self.route_circuit(rev_circuit, final_forward, use_calibration)
+            _, _, final_backward, _ = self.route_circuit(rev_circuit, final_forward, use_calibration)
             
             # The final mapping of the backward pass is the new initial mapping for the forward pass
             current_mapping = final_backward
@@ -194,7 +199,15 @@ class GraphPlacementRouter:
         dag = circuit_to_dag(logical_circuit)
         front_layer = dag.front_layer()
         
+        routing_history = []
+        recent_swaps = []
+        swap_count = 0
+        
         while front_layer:
+            if swap_count > 1000:
+                print("WARNING: Router trapped in infinite loop. Breaking.")
+                break
+            
             executable_nodes = []
             for node in front_layer:
                 if node.op.name in ['barrier', 'measure']:
@@ -233,6 +246,7 @@ class GraphPlacementRouter:
                         
                     dag.remove_op_node(node)
                 front_layer = dag.front_layer()
+                recent_swaps.clear()  # Cleared because we successfully executed gates!
                 continue
                 
             # Need to insert SWAP
@@ -286,12 +300,20 @@ class GraphPlacementRouter:
                     edge_err = self.hw.graph.edges[p_u, p_v]["error"] if self.hw.graph.has_edge(p_u, p_v) else 0.01
                     total_score += 15.0 * edge_err
                     
+                if swap in recent_swaps:
+                    total_score += 1000.0  # Huge penalty to prevent ping-pong loops
+                    
                 if total_score < best_score:
                     best_score = total_score
                     best_swap = swap
                     
             p_u, p_v = best_swap
             physical_circuit.swap(p_u, p_v)
+            routing_history.append((p_u, p_v))
+            recent_swaps.append(best_swap)
+            swap_count += 1
+            if len(recent_swaps) > 5:
+                recent_swaps.pop(0)
             
             l_u = physical_to_logical[p_u]
             l_v = physical_to_logical[p_v]
@@ -301,7 +323,7 @@ class GraphPlacementRouter:
             if l_v is not None: active_layout[l_v] = p_u
 
         optimized, num_swaps = self._optimize_peephole(physical_circuit)
-        return optimized, num_swaps, active_layout
+        return optimized, num_swaps, active_layout, routing_history
 
     def _optimize_peephole(self, circuit):
         """

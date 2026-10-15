@@ -1,0 +1,133 @@
+{
+  "audit_1_measurement": {
+    "noiseless_repaired_expectation": 0.9999999999999998,
+    "noiseless_initial_layout_expectation": 0.24999999999999994,
+    "contrast_difference": 0.7499999999999998,
+    "repaired_mapping": {
+      "0": 0,
+      "1": 2,
+      "2": 1
+    },
+    "clbit_reorder_mapping": {
+      "1": 0,
+      "0": 1
+    },
+    "partial_measurement_mapping": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3
+    }
+  },
+  "audit_2_noise_model": {
+    "r_rb_1q_reported": 0.0003,
+    "depol_channel_actual_infidelity_1q": 0.00014999999999998348,
+    "depol_ratio_1q": 0.499999999999945,
+    "r_edge_2q_reported": 0.01,
+    "depol_channel_actual_infidelity_2q": 0.007499999999999951,
+    "depol_ratio_2q": 0.7499999999999951,
+    "thermal_infidelity_alone": 0.00010110040448563229,
+    "composite_infidelity": 0.00025107007436420137,
+    "is_composite_upper_bound_on_rb": false
+  },
+  "audit_3_topology": {
+    "num_qubits": 156,
+    "undirected_degree_min": 2,
+    "undirected_degree_max": 4,
+    "undirected_degree_mean": 3.6794871794871793,
+    "is_cartesian_grid": true,
+    "is_ibm_marrakesh_heavy_hex": false
+  },
+  "audit_4_zne_stress": {
+    "Profile_A_Monotonic": {
+      "observed": [
+        0.95,
+        0.9,
+        0.85
+      ],
+      "raw_linear": 0.9999999999999998,
+      "raw_richardson": 1.0000000000000004,
+      "constrained_exponential": 0.9999999988467845,
+      "constrained_alpha": 0.053477014307240674,
+      "fit_converged": true,
+      "selected_model": "bounded_monotonic_exponential",
+      "selected_estimate": 0.9999999988467845,
+      "absolute_error_vs_ideal": 1.153215523075346e-09
+    },
+    "Profile_B_NoisyNonMonotonic": {
+      "observed": [
+        0.85,
+        0.88,
+        0.8
+      ],
+      "raw_linear": 0.8933333333333331,
+      "raw_richardson": 0.7099999999999995,
+      "constrained_exponential": 0.8934716790065594,
+      "constrained_alpha": 0.02901338934510267,
+      "fit_converged": true,
+      "selected_model": "richardson_polynomial",
+      "selected_estimate": 0.7099999999999995,
+      "absolute_error_vs_ideal": 0.2900000000000005
+    },
+    "Profile_C_NearlyFlat": {
+      "observed": [
+        0.999,
+        0.998,
+        0.998
+      ],
+      "raw_linear": 0.9993333333333326,
+      "raw_richardson": 1.0010000000000001,
+      "constrained_exponential": 0.9993339208946295,
+      "constrained_alpha": 0.0005009198609102564,
+      "fit_converged": true,
+      "selected_model": "bounded_monotonic_exponential",
+      "selected_estimate": 0.9993339208946295,
+      "absolute_error_vs_ideal": 0.0006660791053705317
+    },
+    "Profile_D_DeepCollapse": {
+      "observed": [
+        0.0625,
+        0.0625,
+        0.0625
+      ],
+      "raw_linear": 0.062499999999999965,
+      "raw_richardson": 0.06249999999999993,
+      "constrained_exponential": 0.0625143678574066,
+      "constrained_alpha": 0.00011495161161679642,
+      "fit_converged": true,
+      "selected_model": "richardson_polynomial",
+      "selected_estimate": 0.06249999999999993,
+      "absolute_error_vs_ideal": 0.9375000000000001
+    },
+    "Profile_E_NegativePauli": {
+      "observed": [
+        -0.5,
+        -0.6,
+        -0.7
+      ],
+      "raw_linear": -0.40000000000000013,
+      "raw_richardson": -0.3999999999999999,
+      "constrained_exponential": 2.632283127966816e-07,
+      "constrained_alpha": 14.249428283000775,
+      "fit_converged": true,
+      "selected_model": "bounded_monotonic_exponential",
+      "selected_estimate": 2.632283127966816e-07,
+      "absolute_error_vs_ideal": 0.9999997367716872
+    },
+    "Profile_F_AnomalousGrowth": {
+      "observed": [
+        0.6,
+        0.7,
+        0.8
+      ],
+      "raw_linear": 0.5000000000000001,
+      "raw_richardson": 0.49999999999999967,
+      "constrained_exponential": 0.6999999995023803,
+      "constrained_alpha": 1.9966516316521813e-13,
+      "fit_converged": true,
+      "selected_model": "richardson_polynomial",
+      "selected_estimate": 0.49999999999999967,
+      "absolute_error_vs_ideal": 0.5000000000000003
+    }
+  }
+}
