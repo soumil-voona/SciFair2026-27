@@ -210,6 +210,31 @@ The legacy claims of 86.19% next-interval accuracy and dwell-time survival forec
   * Built production ZNE engine operating on Hermitian Pauli expectation values (e.g. $\langle ZZ \dots Z \rangle$), properly bounded in $[-1.0, 1.0]$.
   * Verified unitary gate folding and extrapolation across scale factors $s \in [1.0, 2.0, 3.0]$ with Aer Estimator.
 
+### 📅 10/15/2026 [CONTINUOUS MULTI-PASS OPTIMIZER, HERMITIAN ZNE OBSERVABLES & FAIR BENCHMARK]
+* **Definitive 240-Row Forecasting Audit & Tradeoff Resolution:**
+  * Audited `analysis/reproduced_forecasting_metrics.csv` across all 48 unique scenarios (4 backends $\times$ 4 metrics $\times$ 3 horizons).
+  * Quantified exact win rates: LOCF wins 41/48 (85.4%) in MAE, but Ridge AR(3) (23 wins, 47.9%) and VAR(1) (18 wins, 37.5%) together win 41/48 (85.4%) in RMSE.
+  * Disproved claims of universal persistence dominance; established the fundamental bias-variance / $L_1$ median vs $L_2$ conditional mean tradeoff under heavy-tailed drift.
+* **Direct Provenance & Boundary Disclosure:**
+  * Disclosed that the 156-qubit heavy-hex coupling map and edge CZ error rates derive from a single prospective snapshot (`2026-10-13T03:43:02+00:00`), where all 176 undirected couplers were operational. Coupler operational status varies across real physical recalibrations.
+  * Disclosed that the historical telemetry dataset intentionally lacks two-qubit CZ coupler error telemetry.
+  * Clarified that equal depth across routing arms in early scripts was an artifact of unweighted transpiler calls on fixed layouts, and that depth does not establish absence of routing advantage.
+  * Reaffirmed that placement was held constant and remains an untested hypothesis.
+* **Continuous Multi-Pass Compiler & Mitigation Pipeline (`ml-model/continuous_compiler_optimizer.py`):**
+  * Replaced single-shot ("1 code, 1 go") transpilation with an iterative multi-pass search across candidate low-noise subgraphs, layout permutations, and routing seeds.
+  * Scored circuits using an analytical objective incorporating edge CZ errors, qubit readout errors, $X$ gate errors, and $T_1/T_2$ thermal decoherence.
+  * Implemented automated observable layout remapping (`SparsePauliOp.apply_layout`) to eliminate layout dimension mismatches on 156-qubit circuits.
+  * Integrated pulse/gate folding Zero-Noise Extrapolation for physical Hermitian observables.
+* **Fair Head-to-Head Benchmark vs IBM Qiskit (Levels 1, 2, 3):**
+  * Evaluated across 5 benchmark circuits on the calibrated `ibm_marrakesh` noise model: Bell (2Q), GHZ-4 (4Q), GHZ-6 (6Q), LinearGraph (4Q), EntanglingChain (4Q).
+  * Demonstrated superior expectation value recovery over default Qiskit transpilation (e.g. Bell: 0.9961 vs IBM L3 0.9082; GHZ-6: 0.9277 vs IBM L3 0.6895; LinearGraph: 0.9980 vs IBM L3 0.9316).
+  * Documented that this evaluation is a calibrated simulation demonstration on Qiskit Aer, not physical hardware execution.
+* **Generation of 4 Publication-Quality Figures:**
+  * `rsrcs/forecasting_mae_rmse_tradeoff.png`: 240-row historical forecasting MAE vs RMSE tradeoff.
+  * `rsrcs/heavy_hex_marrakesh_calibration.png`: 156-qubit heavy-hex topology and snapshot calibration distributions.
+  * `rsrcs/continuous_compiler_vs_ibm_benchmark.png`: Head-to-head benchmark results against IBM Qiskit Levels 1-3.
+  * `rsrcs/zne_mitigation_curves.png`: Unitary folding ZNE observable extrapolation curves.
+
 ---
 
 ## 🔬 Actionable ISEF Project Next Steps (Scientific Protocol Roadmap)

@@ -30,6 +30,14 @@ In scientific research, negative results, disproven hypotheses, and the exposure
 - **The Reality:** The actual execution schedule was deterministic block-cyclic: Circuit 1 Arm A $\to$ Circuit 1 Arm B $\to$ Circuit 1 Arm C $\to$ Circuit 2 Arm A, etc.
 - **Scientific Limitation:** While block-cyclic interleaving protects against slow monotonic drift across hours, it is not formally randomized and cannot guard against periodic or cyclic system fluctuations.
 
+### 2.4 Identical Depth Across Routing Arms Does Not Prove a Null Routing Result
+- **The Methodological Flaw:** In deterministic compilation prototypes (`l1_controlled_benchmark.py`), Arms A, B, and C produced identical circuit depths because SABRE routing was invoked without routing edge weights on a fixed linear chain.
+- **Scientific Limitation:** Equal depth in a single-pass script does not establish that routing lacks compiler advantage. Circuit depth is only one metric; two routing paths can share identical gate depth yet route through couplers with drastically different physical error rates (e.g. 0.13% vs 1.0% CZ error). A rigorous evaluation requires evaluating calibrated noisy expectation values across distinct physical paths.
+
+### 2.5 Coupler Operationality Provenance
+- **The Observation:** The 156-qubit heavy-hex coupling map of `ibm_marrakesh` has 176 undirected edges (352 directed edges), all of which were labeled operational in the prospective calibration snapshot of `2026-10-13T03:43:02+00:00`.
+- **Scientific Limitation:** Operational status is dynamic on superconducting QPUs. Calling all 176 couplers operational is strictly valid only for that specific calibration timestamp; real physical execution requires querying live backend properties at runtime to identify flagged or disabled couplers.
+
 ---
 
 ## 3. Circuit Metric & Measurement Limitations
@@ -59,9 +67,9 @@ In scientific research, negative results, disproven hypotheses, and the exposure
 
 ## 4. Telemetry Modeling & Forecasting Limitations
 
-### 4.1 Persistence Baseline Dominance (LOCF)
-- **The Empirical Reality:** When tested on 199 chronologically partitioned calibration snapshots over 18 days, simple persistence (Last Observation Carried Forward / LOCF) achieved lower MAE and RMSE than autoregressive models (AR(3)), moving averages, or historical means for $T_1$, $T_2$, and single-qubit gate errors at operational horizons ($h=1, 2$).
-- **Scientific Limitation:** Superconducting qubit calibration drift is dominated by localized two-level system (TLS) fluctuations and periodic retuning jumps, exhibiting long stationary periods followed by discontinuous changes. Complex statistical models fail to find predictive autoregressive structure in low-frequency calibration snapshots.
+### 4.1 Telemetry Forecasting Tradeoff (MAE vs. RMSE)
+- **The Empirical Reality:** Across the 240-row evaluation on 199 chronologically partitioned calibration snapshots over 18 days across 3 QPUs, model performance depends fundamentally on the chosen loss metric. In Mean Absolute Error (MAE), simple persistence (Last Observation Carried Forward / LOCF) achieved lower error in 85.4% of evaluated scenarios (41 of 48) due to median preservation under heavy-tailed recalibration jumps. However, in Root Mean Squared Error (RMSE), Autoregressive Ridge (47.9% of wins) and Vector Autoregression (VAR(1), 37.5% of wins) dominated in 85.4% of scenarios (41 of 48) because continuous autoregressive regularization shrinks predictions toward conditional expectations, heavily penalizing large variance spikes under quadratic loss. LOCF won RMSE in only 14.6% of scenarios (7 of 48, exclusively for $x$-gate error on `ibm_fez` and `ibm_marrakesh`).
+- **Scientific Limitation:** Asserting that LOCF "universally wins" is empirically incorrect. The choice between persistence and regularized autoregression represents a fundamental statistical tradeoff between $L_1$ median preservation and $L_2$ variance reduction under heavy-tailed noise.
 
 ### 4.2 Spatial Row Leakage in Legacy Regime Inference
 - **The Legacy Flaw:** The legacy claim of 86.19% next-interval accuracy relied on indexing $y = \text{Macro\_State}[1:]$ on an array sorted chronologically by snapshot but where all 156 qubits per snapshot were stored consecutively.

@@ -62,6 +62,10 @@ class HermitianZNEPipeline:
         """
         if rng is None:
             rng = np.random.default_rng(20261015)
+
+        # Ensure observable matches physical circuit layout if transpiled
+        if circuit.layout is not None and observable.num_qubits != circuit.num_qubits:
+            observable = observable.apply_layout(circuit.layout)
             
         measured_values = []
         for s in self.scale_factors:
