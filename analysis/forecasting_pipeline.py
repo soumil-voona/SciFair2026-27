@@ -207,11 +207,11 @@ class ForecastingPipeline:
                         p_kf = (1.0 - k_gain) * p_pred
                     y_kf = x_kf
 
-                    # Multivariate Vector Autoregression VAR(1) baseline
-                    # Models cross-variable drift coupling: y_{t+h} = f(lag0, lag1)
-                    # Trained strictly on the training partition
-                    # We use lag_0 and lag_1 features of the target plus lag_0 of the mean target
-                    # To provide a pure multivariate shrinkage forecast:
+                    # Autoregressive Ridge (Lag 2, Alpha=10.0)
+                    # Note on Terminology: Designated as 'Vector_Autoregression_VAR1' in legacy code/CSV schemas
+                    # for backward compatibility, but mathematically operates as a univariate autoregressive ridge
+                    # model using [lag_0, lag_1] of the target variable with L2 penalty alpha=10.0 (zero cross-variable terms).
+                    # Provides strong mean-shrinkage and variance reduction under squared loss.
                     model_var = Ridge(alpha=10.0)
                     X_var_train = train_clean[["lag_0", "lag_1"]].values
                     X_var_test = test_clean[["lag_0", "lag_1"]].values
@@ -226,7 +226,7 @@ class ForecastingPipeline:
                         "Historical_Mean": y_hist_mean,
                         "Autoregressive_Ridge_Lag3": y_pred_ridge,
                         "LocalLevel_Kalman_Filter": y_kf,
-                        "Vector_Autoregression_VAR1": y_pred_var,
+                        "Vector_Autoregression_VAR1": y_pred_var,  # Univariate AR(2) Ridge Alpha=10 (legacy alias)
                     }
 
                     clusters = test_clean["current_timestamp"].astype(str).values

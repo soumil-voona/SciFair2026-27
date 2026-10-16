@@ -88,10 +88,15 @@ def extrapolate_zero_noise(scale_factors, expectation_values, method='exponentia
         return float(y[0]) if len(y) > 0 else 0.0
         
     if method == 'exponential':
-        # Fit log(y) = a*s + b => y(0) = exp(b)
-        safe_y = np.maximum(y, 1e-7)
-        poly = np.polyfit(s, np.log(safe_y), deg=1)
-        mitigated = np.exp(poly[1])
+        # If any expectation value is non-positive, log(y) is undefined for observables.
+        # Gracefully fallback to linear extrapolation for sign-indefinite observables.
+        if np.any(y <= 0):
+            poly = np.polyfit(s, y, deg=1)
+            mitigated = np.polyval(poly, 0.0)
+        else:
+            safe_y = np.maximum(y, 1e-7)
+            poly = np.polyfit(s, np.log(safe_y), deg=1)
+            mitigated = np.exp(poly[1])
     elif method == 'polynomial' or method == 'richardson':
         deg = min(2, len(s) - 1)
         poly = np.polyfit(s, y, deg=deg)
