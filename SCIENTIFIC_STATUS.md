@@ -34,7 +34,7 @@ These claims have been conclusively disproven by code and hardware audits. They 
 | **Next-Interval Regime Forecasting** | 86.19% accuracy | **80.89%** (worse than 90.17% majority baseline) | **Spatial Row Leakage:** Model predicted row $i+1$, which was qubit $q+1$ within the contemporaneous snapshot, not future time $t+1$. |
 | **State 3 "Catastrophic Entanglement Collapse"** | Discovered discrete physical regime | **Clustering Artifact** | Data collection script ran a single 2-qubit Bell circuit and broadcast the scalar across all 156 qubits. Real superconducting QPUs do not exhibit chip-wide collapse with stable $T_1/T_2$. |
 | **Per-Qubit Bell Fidelity Tracking** | Continuous tracking per physical qubit | **Single Chip-Wide Scalar** | Conflated global 2-qubit Bell pair measurements with individual qubit telemetry. |
-| **Universal Persistence Dominance** | LOCF wins universally | **Metric-dependent tradeoff** | LOCF wins MAE (85.4%), but Ridge and VAR(1) win RMSE (85.4%) across the 240-row evaluation. |
+| **Universal Persistence Dominance** | LOCF wins universally | **Metric-dependent tradeoff** | LOCF wins MAE (85.4% combined, 86.1% physical), but regularized autoregression (Ridge AR(3) and AR(2) Ridge [mislabeled VAR(1)]) wins RMSE (85.4% combined, 80.6% physical across 240-row evaluation). |
 | **Demonstrated Hardware Superiority / Fault Tolerance** | Demonstrated compiler hardware superiority | **No verified hardware evidence** | Stored local execution counts lack authenticated runtime provenance; local simulation demonstrates observable recovery under simulated noise only. |
 
 ---

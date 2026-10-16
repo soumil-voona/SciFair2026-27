@@ -85,13 +85,21 @@ Fourth, we disclose that the historical continuous telemetry dataset intentional
 
 ### Verification 4: Statistical Audit of the 240-Row Forecasting Benchmark
 - **Full CSV Audit:** The benchmark results in `analysis/reproduced_forecasting_metrics.csv` comprise 240 rows spanning 4 backends (`ALL_POOLED`, `ibm_fez`, `ibm_kingston`, `ibm_marrakesh`), 4 calibration variables ($T_1, T_2, \text{readout error}, \text{x gate error}$), 3 horizons ($h \in \{1, 2, 3\}$), and 5 models.
-- **Metric Tradeoff Breakdown:**
-  - **MAE (Mean Absolute Error):** LOCF Persistence wins 41 of 48 evaluation scenarios (85.4%). Ridge wins 4 scenarios (8.3%), and Kalman Filter wins 3 scenarios (6.2%). LOCF preserves the conditional median during long quiescent periods with abrupt jumps.
-  - **RMSE (Root Mean Squared Error):** Autoregressive Ridge wins 23 scenarios (47.9%), and Vector Autoregression (VAR(1)) wins 18 scenarios (37.5%), combined winning 41 of 48 scenarios (85.4%). Autoregressive regularization shrinks predictions toward conditional expectations, penalizing large variance spikes under squared loss. LOCF wins RMSE in only 7 scenarios (14.6%, exclusively $x$-gate error on `ibm_fez` and `ibm_marrakesh`).
-- **Conclusion:** Claims that LOCF universally dominates are scientifically false. The empirical truth is a distinct MAE vs. RMSE tradeoff.
+- **Model Architecture Clarification:** The model labeled `Vector_Autoregression_VAR1` in legacy scripts is mathematically a **univariate autoregressive ridge regression with 2 lags and $L_2$ regularization $\alpha=10.0$** (`Autoregressive_Ridge_Lag2_Alpha10`), trained solely on lagged series of the target metric without cross-variable terms.
+- **Metric Tradeoff Breakdown by Scope:**
+  - **Physical Backends (36 Scenarios: `ibm_fez`, `ibm_kingston`, `ibm_marrakesh`):**
+    - **MAE:** LOCF Persistence wins **31 of 36 scenarios (86.1%)**. Ridge AR(3) wins 3 (8.3%), Kalman Filter wins 2 (5.6%). LOCF preserves the conditional median during long quiescent periods with abrupt jumps.
+    - **RMSE:** Ridge AR(3) wins **16 of 36 scenarios (44.4%)**, AR(2) Ridge wins **13 scenarios (36.1%)** (combined regularized AR wins 80.6%). LOCF wins RMSE in 7 scenarios (19.4%).
+    - **Statistical Significance (Clustered SEs):** Differences between regularized AR and LOCF for $T_1$, $T_2$, and x-gate error are within 1 standard error ($|t| < 1.0\text{ SE}$). Only **4 of 36 physical scenarios (11.1%)** show statistically significant RMSE differences ($|t| > 1.96\text{ SE}$): exclusively **readout error** at horizons $h=2, 3$ on `ibm_fez` ($t = 2.18\text{ SE}, 2.82\text{ SE}$) and `ibm_marrakesh` ($t = 2.84\text{ SE}, 3.27\text{ SE}$).
+  - **Combined Dataset (48 Scenarios including `ALL_POOLED`):**
+    - **MAE:** LOCF wins 41 of 48 (85.4%).
+    - **RMSE:** Regularized AR models win 41 of 48 (85.4%) (Ridge AR(3) 23/48 [47.9%], AR(2) Ridge 18/48 [37.5%]); LOCF wins 7 of 48 (14.6%).
+    - **Statistical Significance:** Only 6 of 48 scenarios (12.5%) show statistically significant differences ($|t| > 1.96\text{ SE}$), all confined to readout error at $h=2, 3$.
+- **Conclusion:** Claims that LOCF universally dominates are scientifically false. The empirical truth is a distinct MAE vs. RMSE tradeoff, with RMSE advantages statistically significant exclusively on drifting readout channels.
 
 ### Verification 5: Hermitian Observable ZNE Demonstration
 - **Observable Verification:** ZNE was evaluated using true Hermitian parity observables ($\langle ZZ \rangle$ for 2-qubit Bell states, $\langle Z^{\otimes N} \rangle$ for GHZ states, and $\langle X_0 Z_1 \rangle$ for linear graph states), rather than unphysical pure-state projection.
+- **Fair Head-to-Head Benchmark Execution:** All transpilation passes compile directly to the native physical basis `['cz', 'rz', 'sx', 'x']`. IBM Qiskit Levels 1-3 are provided the authentic calibrated `Target` with 156-qubit gate and readout properties (un-blinded). Evaluated with 100,000 shots on Qiskit Aer's `Estimator` with physical thermal relaxation and depolarizing noise, Continuous L1 achieves lower error than IBM Level 3 on all multi-qubit circuits (e.g., GHZ-4 error of 0.0570 vs 0.1391 [2.4x reduction]; GHZ-6 error of 0.0871 vs 0.1757 [2.0x reduction]), and bounded exponential ZNE ($E(s) = A e^{-\alpha s}$) consistently reduces error without shot-noise overfitting.
 - **Boundary:** The observable expectation improvement is a local simulation-only demonstration using Qiskit Aer with calibrated depolarizing and thermal noise. It demonstrates that observable ZNE recovers expectation values under simulated physical noise, but is not evidence of physical hardware execution or fault tolerance.
 
 ---

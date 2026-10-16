@@ -116,21 +116,68 @@ class ProductionCouplerRouter:
                 raise ValueError(f"Unknown routing mode: {mode}")
         return G
 
+    def _build_mode_target(self, mode: str = "topology_only", forecast_drift: Optional[Dict[Tuple[int, int], float]] = None) -> Target:
+        """Constructs a Target with instruction error rates reflecting the routing mode."""
+        from qiskit.circuit.library import CZGate, RZGate, SXGate, XGate, Measure
+        from qiskit.circuit import Parameter
+        from qiskit.transpiler import InstructionProperties
+
+        num_qubits = 156
+        target = Target(num_qubits=num_qubits)
+        target.add_instruction(RZGate(Parameter('lambda')), {(q,): InstructionProperties(error=0.0, duration=0.0) for q in range(num_qubits)})
+
+        sx_props, x_props, meas_props = {}, {}, {}
+        for q in range(num_qubits):
+            props = self.node_props.get(q, {"x_gate_error": 0.001, "readout_error": 0.02})
+            x_err = float(props["x_gate_error"]) if mode != "topology_only" else 0.001
+            ro_err = float(props["readout_error"]) if mode != "topology_only" else 0.02
+            sx_props[(q,)] = InstructionProperties(error=x_err / 2.0, duration=30e-9)
+            x_props[(q,)] = InstructionProperties(error=x_err, duration=30e-9)
+            meas_props[(q,)] = InstructionProperties(error=ro_err, duration=800e-9)
+
+        target.add_instruction(SXGate(), sx_props)
+        target.add_instruction(XGate(), x_props)
+        target.add_instruction(Measure(), meas_props)
+
+        cz_props = {}
+        for (u, v), cz_dur in self.edge_durations.items():
+            if mode == "topology_only":
+                err = 0.005
+            elif mode == "calibration_aware":
+                err = self.edge_errors.get((u, v), 0.005)
+            elif mode == "forecast_aware":
+                if forecast_drift and (u, v) in forecast_drift:
+                    err = forecast_drift[(u, v)]
+                else:
+                    err = self.edge_errors.get((u, v), 0.005)
+            else:
+                raise ValueError(f"Unknown mode: {mode}")
+            cz_props[(u, v)] = InstructionProperties(error=float(np.clip(err, 1e-4, 0.5)), duration=cz_dur)
+
+        target.add_instruction(CZGate(), cz_props)
+        return target
+
     def route_circuit(
         self,
         circuit: QuantumCircuit,
         mode: str = "topology_only",
+        forecast_drift: Optional[Dict[Tuple[int, int], float]] = None,
         initial_layout: Optional[List[int]] = None,
         seed: int = 42
     ) -> Tuple[QuantumCircuit, Dict[str, any]]:
         """
         Compiles and routes a logical circuit onto the physical coupling map.
         Uses Qiskit's SABRE routing pass with layout and routing seeds fixed for exact reproducibility.
+        Passes a mode-calibrated Target and native basis ['cz', 'rz', 'sx', 'x'].
         """
+        target = self._build_mode_target(mode=mode, forecast_drift=forecast_drift)
+        G_weighted = self.get_weighted_coupling_map(mode=mode, forecast_drift=forecast_drift)
+
         # When initial_layout is provided, enforce matched initial placement across arms
         tqc = transpile(
             circuit,
-            coupling_map=self.coupling_map,
+            target=target,
+            basis_gates=["cz", "rz", "sx", "x"],
             initial_layout=initial_layout,
             optimization_level=1,
             seed_transpiler=seed,
@@ -138,16 +185,27 @@ class ProductionCouplerRouter:
         )
         
         ops = dict(tqc.count_ops())
-        num_cx = ops.get("cx", 0)
         num_cz = ops.get("cz", 0)
-        num_swap = ops.get("swap", 0)
-        total_2q_gates = num_cx + num_cz + (num_swap * 3)
+        
+        # Calculate cumulative weighted path cost across all physical CZ gates traversed
+        cumulative_path_cost = 0.0
+        for inst in tqc.data:
+            if inst.operation.name == "cz" and len(inst.qubits) == 2:
+                u = tqc.find_bit(inst.qubits[0]).index
+                v = tqc.find_bit(inst.qubits[1]).index
+                if G_weighted.has_edge(u, v):
+                    cumulative_path_cost += G_weighted.edges[u, v].get("weight", 1.0)
+                elif G_weighted.has_edge(v, u):
+                    cumulative_path_cost += G_weighted.edges[v, u].get("weight", 1.0)
+                else:
+                    cumulative_path_cost += 1.0
         
         meta = {
             "backend": self.backend_name,
             "mode": mode,
             "depth": tqc.depth(),
-            "num_2q_gates": total_2q_gates,
+            "num_2q_gates": num_cz,
+            "cumulative_path_cost": cumulative_path_cost,
             "ops": ops,
             "layout": tqc.layout.initial_virtual_layout() if tqc.layout else None
         }

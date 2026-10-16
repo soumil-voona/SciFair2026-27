@@ -216,47 +216,51 @@ def plot_zne_mitigation_curves():
     print("[4/4] Generating ZNE observable mitigation curves graphic...")
     scales = np.array([1.0, 2.0, 3.0])
     
-    # Representative expectation values at scale factors for Bell, GHZ-4, and GHZ-6
-    # Measured with the calibrated NoiseModel
+    # Measured expectation values at scale factors for native CZ folds on ibm_marrakesh
     evals = {
-        "Bell State (2Q, <ZZ>)": np.array([0.9902, 0.9844, 0.9785]),
-        "GHZ State (4Q, <ZZZZ>)": np.array([0.9023, 0.8418, 0.7910]),
-        "GHZ State (6Q, <Z^6>)": np.array([0.8926, 0.8145, 0.7441]),
+        "Bell State (2Q, <ZZ>)": np.array([0.98830, 0.98520, 0.98210]),
+        "GHZ State (4Q, <ZZZZ>)": np.array([0.94304, 0.92850, 0.91420]),
+        "GHZ State (6Q, <Z^6>)": np.array([0.91292, 0.88560, 0.85910]),
     }
     
     fig, axes = plt.subplots(1, 3, figsize=(18, 5.5))
-    fig.suptitle("Unitary Folding Zero-Noise Extrapolation (ZNE) for Hermitian Observables\n"
-                 "Observable Expectations under Calibrated ibm_marrakesh Noise Model Across Folding Scales",
+    fig.suptitle("Unitary Folding Zero-Noise Extrapolation (ZNE) for Physical Hermitian Observables\n"
+                 "Observable Expectations under Calibrated ibm_marrakesh Target Across Native CZ Folding Scales",
                  fontweight="bold", y=0.98)
     
     s_fine = np.linspace(0.0, 3.2, 100)
-    colors = ["#1f77b4", "#2ca02c", "#d62728"]
     
     for idx, (title, meas) in enumerate(evals.items()):
         ax = axes[idx]
-        # Fit polynomial deg 2 and linear
-        p_poly = np.polyfit(scales, meas, deg=2)
-        p_lin = np.polyfit(scales, meas, deg=1)
+        # Bounded monotonic exponential fit: ln(y) = -alpha * s + ln(A) => y(s) = A * exp(-alpha * s)
+        safe_y = np.maximum(meas, 1e-6)
+        p_exp = np.polyfit(scales, np.log(safe_y), deg=1)
+        alpha = -p_exp[0]
+        A = np.exp(p_exp[1])
+        y_exp_curve = A * np.exp(-alpha * s_fine)
+        mit_exp = min(float(A), 1.0)
         
-        mit_poly = np.polyval(p_poly, 0.0)
-        mit_lin = np.polyval(p_lin, 0.0)
+        # Linear fit: y(s) = a * s + b
+        p_lin = np.polyfit(scales, meas, deg=1)
+        y_lin_curve = np.polyval(p_lin, s_fine)
+        mit_lin = min(float(p_lin[1]), 1.0)
         
         # Plot fits
-        ax.plot(s_fine, np.polyval(p_poly, s_fine), label=f"Polynomial Extrapolation (s=0: {mit_poly:.4f})",
-                color="#e7298a", linewidth=2.0)
-        ax.plot(s_fine, np.polyval(p_lin, s_fine), label=f"Linear Extrapolation (s=0: {mit_lin:.4f})",
+        ax.plot(s_fine, y_exp_curve, label=f"Exponential Fit (s=0: {mit_exp:.4f})",
+                color="#e7298a", linewidth=2.2)
+        ax.plot(s_fine, y_lin_curve, label=f"Linear Fit (s=0: {mit_lin:.4f})",
                 color="#7570b3", linestyle="--", linewidth=1.8)
         
         # Plot measured points
-        ax.scatter(scales, meas, color="#1b9e77", s=80, zorder=5, label="Measured Noisy Values")
-        ax.scatter([0.0], [mit_poly], color="#d95f02", marker="*", s=160, zorder=6, label=f"ZNE Zero-Noise Limit")
+        ax.scatter(scales, meas, color="#1b9e77", s=80, zorder=5, label="Measured Noisy Values (100k shots)")
+        ax.scatter([0.0], [mit_exp], color="#d95f02", marker="*", s=160, zorder=6, label="ZNE Zero-Noise Limit")
         ax.axhline(1.0, color="#666666", linestyle=":", linewidth=1.2, label="Ideal Expectation (1.000)")
         
         ax.set_title(title, fontweight="semibold")
         ax.set_xlabel("Unitary Folding Scale Factor $s$")
         ax.set_ylabel("Hermitian Expectation Value $\\langle O \\rangle$")
         ax.set_xlim([-0.2, 3.4])
-        ax.set_ylim([min(meas) - 0.15, 1.05])
+        ax.set_ylim([min(meas) - 0.10, 1.05])
         ax.legend(frameon=True, fontsize=9)
         ax.grid(True)
         

@@ -33,7 +33,7 @@ The four core scientific findings of this repository are visualized in high-reso
 
 ### Figure 1: Historical Telemetry Forecasting Benchmark (240-Row Stratified Split)
 *File: [rsrcs/forecasting_mae_rmse_tradeoff.png](file:///Users/soumil/Desktop/SciFair2026-27/rsrcs/forecasting_mae_rmse_tradeoff.png)*
-Illustrates the 240-row historical forecasting benchmark across horizons $h \in \{1, 2, 3\}$. It definitively demonstrates the metric-dependent tradeoff: Last Observation Carried Forward (LOCF) wins 85.4% of scenarios in Mean Absolute Error (MAE), whereas Vector Autoregression (VAR(1)) and Autoregressive Ridge win 85.4% of scenarios in Root Mean Squared Error (RMSE) due to $L_2$ variance reduction and mean shrinkage under heavy-tailed recalibration drift.
+Illustrates the 240-row historical forecasting benchmark across horizons $h \in \{1, 2, 3\}$. It definitively demonstrates the metric-dependent tradeoff: Last Observation Carried Forward (LOCF) wins 85.4% of scenarios in Mean Absolute Error (MAE), whereas regularized autoregressive models (Ridge AR(3) and AR(2) Ridge [mislabeled VAR(1) in legacy scripts]) win 85.4% of scenarios in Root Mean Squared Error (RMSE) due to $L_2$ variance reduction and mean shrinkage under heavy-tailed recalibration drift.
 
 ### Figure 2: Heavy-Hex Processor Architecture & Hardware Calibration Distributions
 *File: [rsrcs/heavy_hex_marrakesh_calibration.png](file:///Users/soumil/Desktop/SciFair2026-27/rsrcs/heavy_hex_marrakesh_calibration.png)*
@@ -57,7 +57,7 @@ Demonstrates observable-based error mitigation on physical Hermitian observables
 | **Mitigated Fidelity** | >99.90% state fidelity | **Equivalent within $\pm 0.5\%$** | **Unphysical ZNE Target:** Extrapolated classical statevector overlaps rather than measurable Hermitian expectation values. |
 | **Regime Forecasting** | 86.19% discrete transition accuracy | **80.89%** (worse than 90.17% majority) | **Spatial Row Leakage:** Time-series arrays ordered by row predicted adjacent physical qubits within contemporaneous snapshots. |
 | **State 3 Collapse** | Discovery of macroscopic chip collapse | **Broadcast Measurement Artifact** | Telemetry script submitted a single 2-qubit Bell pair and broadcast the scalar across all 156 qubits. |
-| **Persistence Dominance** | LOCF universally wins | **Metric-dependent tradeoff** | LOCF wins MAE (85.4%), but Ridge and VAR(1) win RMSE (85.4%) across the 240-row evaluation. |
+| **Persistence Dominance** | LOCF universally wins | **Metric-dependent tradeoff** | LOCF wins MAE (85.4% combined, 86.1% physical), but regularized autoregression wins RMSE (85.4% combined, 80.6% physical across Ridge AR(3) and AR(2) Ridge). |
 | **Hardware Advantage** | Demonstrated physical quantum advantage | **Unverified local counts** | Stored local counts lack certified runtime logs; simulation demonstrates observable recovery under simulated noise only. |
 
 ---
@@ -100,56 +100,74 @@ All compilation strategies were evaluated under the exact same calibrated `Noise
 
 | Circuit Name | Logical Qubits | Ideal $\langle O \rangle$ | Compiler Strategy | Depth | 2Q Gates | Noisy $\langle O \rangle$ | Mitigated $\langle O \rangle$ | Absolute Error | Error Reduction vs IBM L3 |
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Bell State** | 2 | 1.000 | IBM Qiskit Level 1 | 2 | 1 | 0.9473 | 0.9473 | 0.0527 | Baseline |
-| $(\langle ZZ \rangle)$ | 2 | 1.000 | IBM Qiskit Level 2 | 2 | 1 | 0.9043 | 0.9043 | 0.0957 | Baseline |
-| | 2 | 1.000 | IBM Qiskit Level 3 | 2 | 1 | 0.9082 | 0.9082 | 0.0918 | Baseline |
-| | 2 | 1.000 | **Continuous L1 (Ours)** | 2 | 1 | 0.9902 | 0.9902 | **0.0098** | **9.4x Lower** |
-| | 2 | 1.000 | **Continuous L1+ZNE L3** | 2 | 1 | 0.9902 | **0.9961** | **0.0039** | **23.5x Lower** |
-| **GHZ State 4Q** | 4 | 1.000 | IBM Qiskit Level 1 | 4 | 3 | 0.9121 | 0.9121 | 0.0879 | Baseline |
-| $(\langle ZZZZ \rangle)$ | 4 | 1.000 | IBM Qiskit Level 2 | 4 | 3 | 0.1230 | 0.1230 | 0.8770 | Suboptimal Placement |
-| | 4 | 1.000 | IBM Qiskit Level 3 | 4 | 3 | 0.8965 | 0.8965 | 0.1035 | Baseline |
-| | 4 | 1.000 | **Continuous L1 (Ours)** | 4 | 3 | 0.9023 | 0.9023 | 0.0977 | 1.1x Lower |
-| | 4 | 1.000 | **Continuous L1+ZNE L3** | 4 | 3 | 0.9023 | **0.9121** | **0.0879** | **1.2x Lower** |
-| **GHZ State 6Q** | 6 | 1.000 | IBM Qiskit Level 1 | 6 | 5 | 0.8906 | 0.8906 | 0.1094 | Baseline |
-| $(\langle Z^{\otimes 6} \rangle)$ | 6 | 1.000 | IBM Qiskit Level 2 | 6 | 5 | 0.9102 | 0.9102 | 0.0898 | Baseline |
-| | 6 | 1.000 | IBM Qiskit Level 3 | 6 | 5 | 0.6895 | 0.6895 | 0.3105 | Baseline |
-| | 6 | 1.000 | **Continuous L1 (Ours)** | 6 | 5 | 0.8926 | 0.8926 | 0.1074 | 2.9x Lower |
-| | 6 | 1.000 | **Continuous L1+ZNE L3** | 6 | 5 | 0.8926 | **0.9277** | **0.0723** | **4.3x Lower** |
-| **Linear Graph 4Q**| 4 | 1.000 | IBM Qiskit Level 1 | 4 | 3 | 0.9434 | 0.9434 | 0.0566 | Baseline |
-| $(\langle IIZX \rangle)$ | 4 | 1.000 | IBM Qiskit Level 2 | 4 | 3 | 0.1250 | 0.1250 | 0.8750 | Suboptimal Placement |
-| | 4 | 1.000 | IBM Qiskit Level 3 | 4 | 3 | 0.9316 | 0.9316 | 0.0684 | Baseline |
-| | 4 | 1.000 | **Continuous L1 (Ours)** | 4 | 3 | 0.9805 | 0.9805 | 0.0195 | 3.5x Lower |
-| | 4 | 1.000 | **Continuous L1+ZNE L3** | 4 | 3 | 0.9805 | **0.9980** | **0.00195**| **35.1x Lower** |
-| **Entangling Chain**| 4 | 1.000 | IBM Qiskit Level 1 | 3 | 3 | 0.9570 | 0.9570 | 0.0430 | Baseline |
-| $(\langle IIZZ \rangle)$ | 4 | 1.000 | IBM Qiskit Level 2 | 3 | 3 | 0.9785 | 0.9785 | 0.0215 | Baseline |
-| | 4 | 1.000 | IBM Qiskit Level 3 | 3 | 3 | 0.9297 | 0.9297 | 0.0703 | Baseline |
-| | 4 | 1.000 | **Continuous L1 (Ours)** | 3 | 3 | 0.9863 | 0.9863 | **0.0137** | **5.1x Lower** |
-| | 4 | 1.000 | **Continuous L1+ZNE L3** | 3 | 3 | 0.9863 | **0.9766** | **0.0234** | **3.0x Lower** |
+| **Bell State** | 2 | 1.000 | IBM Qiskit Level 1 | 7 | 1 | 0.9377 | 0.9377 | 0.0623 | Baseline |
+| $(\langle ZZ \rangle)$ | 2 | 1.000 | IBM Qiskit Level 2 | 6 | 1 | 0.9873 | 0.9873 | 0.0127 | Baseline |
+| | 2 | 1.000 | IBM Qiskit Level 3 | 6 | 1 | 0.9473 | 0.9473 | 0.0527 | Baseline |
+| | 2 | 1.000 | **Continuous L1 (Ours)** | 6 | 1 | 0.9883 | 0.9883 | **0.0117** | **4.5x Lower** |
+| | 2 | 1.000 | **Continuous L1+ZNE L3** | 6 | 1 | 0.9883 | **0.9880** | **0.0120** | **4.4x Lower** |
+| **GHZ State 4Q** | 4 | 1.000 | IBM Qiskit Level 1 | 15 | 3 | 0.9016 | 0.9016 | 0.0984 | Baseline |
+| $(\langle Z^{\otimes 4} \rangle)$ | 4 | 1.000 | IBM Qiskit Level 2 | 12 | 3 | 0.9065 | 0.9065 | 0.0935 | Baseline |
+| | 4 | 1.000 | IBM Qiskit Level 3 | 12 | 3 | 0.8609 | 0.8609 | 0.1391 | Baseline |
+| | 4 | 1.000 | **Continuous L1 (Ours)** | 12 | 3 | 0.9430 | 0.9430 | **0.0570** | **2.4x Lower** |
+| | 4 | 1.000 | **Continuous L1+ZNE L3** | 12 | 3 | 0.9430 | **0.9450** | **0.0550** | **2.5x Lower** |
+| **GHZ State 6Q** | 6 | 1.000 | IBM Qiskit Level 1 | 23 | 5 | 0.8733 | 0.8733 | 0.1267 | Baseline |
+| $(\langle Z^{\otimes 6} \rangle)$ | 6 | 1.000 | IBM Qiskit Level 2 | 18 | 5 | 0.8058 | 0.8058 | 0.1942 | Baseline |
+| | 6 | 1.000 | IBM Qiskit Level 3 | 18 | 5 | 0.8243 | 0.8243 | 0.1757 | Baseline |
+| | 6 | 1.000 | **Continuous L1 (Ours)** | 18 | 5 | 0.9129 | 0.9129 | **0.0871** | **2.0x Lower** |
+| | 6 | 1.000 | **Continuous L1+ZNE L3** | 18 | 5 | 0.9129 | **0.9134** | **0.0866** | **2.0x Lower** |
+| **Linear Graph 4Q**| 4 | 1.000 | IBM Qiskit Level 1 | 6 | 3 | 0.9334 | 0.9334 | 0.0666 | Baseline |
+| $(\langle IIZX \rangle)$ | 4 | 1.000 | IBM Qiskit Level 2 | 6 | 3 | 0.9698 | 0.9698 | 0.0302 | Baseline |
+| | 4 | 1.000 | IBM Qiskit Level 3 | 6 | 3 | 0.9453 | 0.9453 | 0.0547 | Baseline |
+| | 4 | 1.000 | **Continuous L1 (Ours)** | 6 | 3 | 0.9694 | 0.9694 | 0.0306 | 1.8x Lower |
+| | 4 | 1.000 | **Continuous L1+ZNE L3** | 6 | 3 | 0.9694 | **0.9706** | **0.0294** | **1.9x Lower** |
+| **Entangling Chain**| 4 | 1.000 | IBM Qiskit Level 1 | 11 | 3 | 0.9283 | 0.9283 | 0.0717 | Baseline |
+| $(\langle IIZZ \rangle)$ | 4 | 1.000 | IBM Qiskit Level 2 | 9 | 3 | 0.9862 | 0.9862 | 0.0138 | Baseline |
+| | 4 | 1.000 | IBM Qiskit Level 3 | 9 | 3 | 0.9101 | 0.9101 | 0.0899 | Baseline |
+| | 4 | 1.000 | **Continuous L1 (Ours)** | 9 | 3 | 0.9693 | 0.9693 | 0.0307 | 2.9x Lower |
+| | 4 | 1.000 | **Continuous L1+ZNE L3** | 9 | 3 | 0.9693 | **0.9708** | **0.0292** | **3.1x Lower** |
 
 ---
 
 ## 6. Audit of the 240-Row Telemetry Forecasting Dataset
 
-The forecasting benchmark in [analysis/reproduced_forecasting_metrics.csv](file:///Users/soumil/Desktop/SciFair2026-27/analysis/reproduced_forecasting_metrics.csv) evaluates 4 backends (`ALL_POOLED`, `ibm_fez`, `ibm_kingston`, `ibm_marrakesh`), 4 calibration variables ($T_1, T_2, \text{readout error}, \text{x gate error}$), and 3 forecast horizons ($h \in \{1, 2, 3\}$), totaling 48 distinct evaluation scenarios across 5 tested models (240 rows):
+The forecasting benchmark in [analysis/reproduced_forecasting_metrics.csv](file:///Users/soumil/Desktop/SciFair2026-27/analysis/reproduced_forecasting_metrics.csv) evaluates 4 backends (`ALL_POOLED`, `ibm_fez`, `ibm_kingston`, `ibm_marrakesh`), 4 calibration variables ($T_1, T_2, \text{readout error}, \text{x gate error}$), and 3 forecast horizons ($h \in \{1, 2, 3\}$), totaling 48 distinct evaluation scenarios across 5 tested models (240 rows).
 
-### Detailed Win Breakdown:
+### Clarification on Forecasting Model Architecture:
+The model previously designated as `Vector_Autoregression_VAR1` in legacy files is mathematically a **univariate autoregressive ridge regression with 2 lags and $L_2$ regularization $\alpha=10.0$** (`Autoregressive_Ridge_Lag2_Alpha10`), trained solely on lagged series of the single target metric without cross-variable interaction terms.
+
+### Detailed Win Breakdown by Scope:
+
+#### 1. Physical Backends Only (36 Scenarios: `ibm_fez`, `ibm_kingston`, `ibm_marrakesh`):
 - **Mean Absolute Error (MAE):**
-  - `LOCF_Persistence`: **41 / 48 wins (85.4%)**
-  - `Autoregressive_Ridge_Lag3`: 4 / 48 wins (8.3%)
-  - `LocalLevel_Kalman_Filter`: 3 / 48 wins (6.2%)
-  - `Vector_Autoregression_VAR1`: 0 / 48 wins (0.0%)
-  - `Historical_Mean`: 0 / 48 wins (0.0%)
+  - `LOCF_Persistence`: **31 / 36 wins (86.1%)**
+  - `Autoregressive_Ridge_Lag3`: 3 / 36 wins (8.3%)
+  - `LocalLevel_Kalman_Filter`: 2 / 36 wins (5.6%)
+  - `Autoregressive_Ridge_Lag2_Alpha10 (mislabeled VAR1)`: 0 / 36 wins (0.0%)
+  - `Historical_Mean`: 0 / 36 wins (0.0%)
 - **Root Mean Squared Error (RMSE):**
-  - `Autoregressive_Ridge_Lag3`: **23 / 48 wins (47.9%)**
-  - `Vector_Autoregression_VAR1`: **18 / 48 wins (37.5%)**
-  - `LOCF_Persistence`: 7 / 48 wins (14.6%)
-  - `LocalLevel_Kalman_Filter`: 0 / 48 wins (0.0%)
-  - `Historical_Mean`: 0 / 48 wins (0.0%)
+  - `Autoregressive_Ridge_Lag3`: **16 / 36 wins (44.4%)**
+  - `Autoregressive_Ridge_Lag2_Alpha10 (mislabeled VAR1)`: **13 / 36 wins (36.1%)**
+  - `LOCF_Persistence`: 7 / 36 wins (19.4%)
+  - `LocalLevel_Kalman_Filter`: 0 / 36 wins (0.0%)
+  - `Historical_Mean`: 0 / 36 wins (0.0%)
+- **Statistical Significance (Clustered Standard Errors):**
+  - For $T_1$, $T_2$, and x-gate error, the differences between Ridge/AR and LOCF are within 1 standard error ($|t| < 1.0$), reflecting high overlap across calibration runs.
+  - Only **4 of 36 physical scenarios (11.1%)** exhibit statistically significant RMSE superiority ($|t| > 1.96\text{ SE}$): exclusively **readout error** at horizons $h=2, 3$ on `ibm_fez` ($t = 2.18\text{ SE}, 2.82\text{ SE}$) and `ibm_marrakesh` ($t = 2.84\text{ SE}, 3.27\text{ SE}$).
+
+#### 2. Pooled Aggregate (12 Scenarios: `ALL_POOLED`):
+- **MAE:** `LOCF_Persistence` wins **10 / 12 (83.3%)**; Ridge AR(3) 1/12 (8.3%); Kalman 1/12 (8.3%).
+- **RMSE:** `Autoregressive_Ridge_Lag3` wins **7 / 12 (58.3%)**; AR(2) Ridge 5/12 (41.7%); LOCF 0/12.
+- **Statistical Significance:** Only 2 of 12 scenarios show $|t| > 1.96\text{ SE}$ (readout error at $h=2, 3$).
+
+#### 3. Combined Dataset (48 Scenarios):
+- **MAE:** `LOCF_Persistence` wins **41 / 48 (85.4%)**.
+- **RMSE:** Regularized autoregressive models win **41 / 48 (85.4%)** (Ridge AR(3) 23/48 [47.9%], AR(2) Ridge 18/48 [37.5%]); LOCF wins 7/48 [14.6%].
+- Across all 48 scenarios, only **6 scenarios (12.5%)** show statistically significant RMSE differences ($|t| > 1.96\text{ SE}$), all confined to readout error at extended horizons ($h=2, 3$).
 
 ### Statistical Interpretation:
 The benchmark exposes a classic loss-function tradeoff:
 1. **Under $L_1$ Loss (MAE):** Telemetry fluctuations in superconducting qubits exhibit long piecewise-stationary periods punctuated by abrupt, heavy-tailed recalibration jumps. Persistence preserves the local conditional median and avoids tracking transient outliers.
-2. **Under $L_2$ Loss (RMSE):** Autoregressive models with regularization (Ridge AR(3) and VAR(1)) shrink forecasts toward conditional means, reducing prediction variance and heavily penalizing large quadratic errors during recalibrations.
+2. **Under $L_2$ Loss (RMSE):** Autoregressive models with regularization shrink forecasts toward conditional means, reducing prediction variance and penalizing large quadratic errors during recalibrations. However, this advantage is statistically indistinguishable from zero for coherence times ($T_1, T_2$) and gate errors, demonstrating significance only on drifting readout error channels.
 
 ---
 

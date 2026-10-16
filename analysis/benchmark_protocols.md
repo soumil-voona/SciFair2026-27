@@ -18,25 +18,25 @@ from a completely classical statistical mixture:
 $$\rho_{\text{sep}} = \frac{1}{2}|0^{\otimes n}\rangle\langle 0^{\otimes n}| + \frac{1}{2}|1^{\otimes n}\rangle\langle 1^{\otimes n}|$$
 A completely dephased system with zero entanglement yields $P_{\text{target}} = 1.0$.
 
-### 1.2 Proposed Phase-Sensitive Coherence Protocol
+### 1.2 Proposed Phase-Sensitive Coherence Protocol (Protocol B)
 True genuine multipartite entanglement (GME) requires measuring off-diagonal density matrix elements:
 $$\rho_{00\dots0, 11\dots1} = |\rho_{01}| e^{i\phi_0}$$
 The state fidelity is bounded by:
-$$F(\rho, |\text{GHZ}_n\rangle) = \frac{1}{2}(P_{0^n} + P_{1^n}) + |\rho_{01}|$$
-Where $|\rho_{01}|$ is measured via **Multiple Quantum Coherences (MQC)** or **Parity Oscillations**:
-1. Apply a global rotation around the $z$-axis of the Bloch sphere followed by collective single-qubit rotations:
-   $$U(\phi) = \bigotimes_{j=1}^n R_{\phi}^{(j)} = \bigotimes_{j=1}^n \left( e^{-i \frac{\phi}{2} \sigma_z} \cdot R_y(\pi/2) \right)$$
-2. Measure the multi-qubit parity operator:
+$$F(\rho, |\text{GHZ}_n\rangle) = \frac{1}{2}(P_{0^n} + P_{1^n}) + |\rho_{01}| = \frac{1}{2}(P_{0^n} + P_{1^n} + C)$$
+Where $C = 2|\rho_{01}|$ is the **parity oscillation contrast**, measured via collective rotation:
+1. After preparing the $n$-qubit GHZ candidate state, apply a single-qubit phase rotation $R_z(\phi)$ to each qubit followed by Hadamard gates $H^{\otimes n}$ (or collective rotation $R_\phi(\pi/2)^{\otimes n}$):
+   $$U(\phi) = \bigotimes_{j=1}^n \left( H \cdot R_z(\phi) \right)$$
+2. Measure the multi-qubit parity operator in the computational basis:
    $$\Pi = \bigotimes_{j=1}^n \sigma_z^{(j)}$$
-3. Measure $\langle \Pi(\phi) \rangle$ across at least $M \ge 2n$ phase angles $\phi_k = \frac{k\pi}{n}$:
-   $$\langle \Pi(\phi) \rangle = 2 |\rho_{01}| \cos(n\phi + \phi_0)$$
-4. Extract $|\rho_{01}|$ as the amplitude of the Fourier component at frequency $n$.
+3. Measure expectation $\langle \Pi(\phi) \rangle$ across at least $M \ge 2n$ phase angles $\phi_k = \frac{k\pi}{n}$ over $\phi \in [0, 2\pi]$:
+   $$\langle \Pi(\phi) \rangle = C \cos(n\phi + \phi_0)$$
+4. Extract the oscillation contrast $C$ via sinusoidal fit.
 5. **Entanglement Certification Criterion:** Genuine multipartite entanglement is certified if and only if:
-   $$F(\rho, |\text{GHZ}_n\rangle) > 0.50 \quad \text{with } p < 0.01$$
+   $$F_{\text{GHZ}} = \frac{1}{2}(P_{0^n} + P_{1^n} + C) > 0.50 \quad \text{with } p < 0.01$$
 
 ---
 
-## 2. Phase-Sensitive Quantum Fourier Transform (QFT) Protocol
+## 2. Phase-Sensitive Quantum Fourier Transform (QFT) Protocol (Protocol C)
 
 ### 2.1 The Invalidation of Uniform-Distribution Similarity
 The historical QFT test initialized the all-zero state $|0^{\otimes n}\rangle$, applied the QFT circuit, and measured computational-basis bitstrings, comparing the output histogram to a uniform distribution ($p(x) = 1/2^n$).
@@ -46,17 +46,15 @@ All basis states have identical probabilities ($1/2^n$) with zero relative phase
 
 ### 2.2 Proposed Phase-Sensitive QFT Verification Protocol
 To verify the physical correctness of multi-qubit phase rotations:
-1. **Informative Computational-Basis Input States:** Initialize arbitrary non-zero computational basis states $|j\rangle$ ($j \in \{1, \dots, 2^n-1\}$).
-2. **Inverse-QFT Interference Test:**
+1. **Deterministic Non-Zero Basis State Initialization:** Initialize a known non-zero computational basis state $|j\rangle$ ($j \in \{1, \dots, 2^n-1\}$) by applying physical $X$ gates.
+2. **Phase-Shift and Inverse-QFT Interference Test:**
    - Prepare state $|j\rangle$.
-   - Execute QFT circuit via Candidate Compiler $A$ or $B$.
-   - Append an independently verified reference $\text{QFT}^\dagger$ (or execute an interleaved phase-kickback circuit).
-   - Measure in computational basis:
-     $$|\psi_{\text{final}}\rangle = \text{QFT}^\dagger \circ \text{QFT}|j\rangle = |j\rangle$$
-   - Evaluate success probability $P(\text{outcome} = j)$. Any phase error during intermediate rotations destructively interferes, directly suppressing $P(j)$.
-3. **Phase-Shift Observables:** Alternatively, evaluate the expectation value of non-diagonal Pauli strings:
-   $$\langle X_1 X_2 \dots X_n \rangle \quad \text{and} \quad \langle Y_1 Y_2 \dots Y_n \rangle$$
-   under input states with known relative phase signatures.
+   - Execute the transpiled QFT circuit under Candidate Compiler $A$ or $B$.
+   - Apply known diagonal phase shifts $R_z(2\pi k / 2^n)$ on register qubits, shifting the state in Fourier space to $|(j+k) \bmod 2^n\rangle$.
+   - Apply an independently verified reference $\text{QFT}^\dagger$ (decomposed into native physical basis gates).
+   - In the absence of gate errors, constructive interference concentrates the entire output probability onto a single deterministic target bitstring:
+     $$|\psi_{\text{final}}\rangle = \text{QFT}^\dagger \cdot R_z\left(\frac{2\pi k}{2^n}\right) \cdot \text{QFT}|j\rangle = |(j+k) \bmod 2^n\rangle$$
+   - Evaluate success probability $P(\text{outcome} = (j+k) \bmod 2^n)$. Any phase error or incomplete two-qubit rotation causes destructive interference across the $2^n$ basis states, directly reducing success probability and providing an unambiguous, phase-sensitive benchmark of execution fidelity.
 
 ---
 
