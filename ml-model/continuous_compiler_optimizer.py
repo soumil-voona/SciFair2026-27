@@ -318,6 +318,52 @@ class ContinuousQuantumCompiler:
         candidates.sort(key=lambda x: x[0])
         return candidates[0][1] if candidates else list(range(target_size))
 
+    def find_commuting_clusters(self, num_qubits: int, top_k: int = 8) -> List[List[int]]:
+        """Mines top calibrated connected clusters of size num_qubits for commuting scheduler."""
+        deg3_nodes = [n for n in self.graph.nodes() if self.graph.degree(n) == 3 and n in self.node_props]
+        cands = []
+        for start in deg3_nodes:
+            visited = [start]
+            frontier = [nbr for nbr in self.graph.neighbors(start) if nbr in self.node_props]
+            while len(visited) < num_qubits and frontier:
+                best_cand = None
+                best_cost = float('inf')
+                for cand in frontier:
+                    ro = self.node_props.get(cand, {}).get("readout_error", 0.02)
+                    cz_candidates = [self.edge_errors.get((v, cand), self.edge_errors.get((cand, v), 0.01)) 
+                                     for v in visited if self.graph.has_edge(v, cand)]
+                    min_cz = min(cz_candidates) if cz_candidates else 0.01
+                    cost = ro + 3.0 * min_cz
+                    if cost < best_cost:
+                        best_cost = cost
+                        best_cand = cand
+                if best_cand is not None:
+                    visited.append(best_cand)
+                    frontier = [nbr for n in visited for nbr in self.graph.neighbors(n) 
+                                if nbr not in visited and nbr in self.node_props]
+                else:
+                    break
+            if len(visited) == num_qubits:
+                sub = self.graph.subgraph(visited)
+                if nx.is_connected(sub):
+                    ro = sum(self.node_props.get(n, {}).get("readout_error", 0.02) for n in visited)
+                    cz = sum(self.edge_errors.get((u, v), self.edge_errors.get((v, u), 0.01)) for u, v in sub.edges())
+                    cands.append((ro + 3.0 * cz, visited))
+        cands.sort(key=lambda x: x[0])
+        unique = []
+        seen = set()
+        for _, cl in cands:
+            t = tuple(sorted(cl))
+            if t not in seen:
+                seen.add(t)
+                unique.append(cl)
+                if len(unique) >= top_k:
+                    break
+        # Fallback to star hub cluster prefix if needed
+        if not unique:
+            unique.append(self.find_star_hub_cluster(num_qubits, k_ancillas=0)[:num_qubits])
+        return unique
+
     def find_optimal_subgraphs(self, num_qubits: int, top_k: int = 5) -> List[List[int]]:
         """Backwards-compatible API that returns linear low-noise paths."""
         return self.find_linear_subgraphs(num_qubits, top_k=top_k)
@@ -475,28 +521,41 @@ class ContinuousQuantumCompiler:
         n_q = circuit.num_qubits
         
         if category == "commuting":
-            cluster = self.find_star_hub_cluster(n_q, k_ancillas=4)
-            sched_circ, final_layout, swaps = self.schedule_commuting_circuit(circuit, cluster)
-            tqc = transpile(
-                sched_circ,
-                basis_gates=["cz", "rz", "sx", "x"],
-                optimization_level=1
-            )
-            score = self.evaluate_circuit_analytic_score(tqc)
-            meta = {
-                "category": category,
-                "strategy": "Commutation_Aware_2D_Dynamic_Scheduler",
-                "best_subgraph": cluster[:n_q],
-                "depth": tqc.depth(),
-                "num_2q_gates": dict(tqc.count_ops()).get("cz", 0),
-                "ops": dict(tqc.count_ops()),
-                "analytic_score": score,
-                "swaps": swaps,
-                "final_layout": final_layout,
-                "is_physical_wires": True,
-                "total_passes_evaluated": 1
-            }
-            return tqc, meta
+            cand_clusters = self.find_commuting_clusters(n_q, top_k=min(num_iterations, 8))
+            best_tqc = None
+            best_score = -float('inf')
+            best_meta = {}
+            pass_count = 0
+            
+            for cl in cand_clusters:
+                pass_count += 1
+                try:
+                    sched_circ, final_layout, swaps = self.schedule_commuting_circuit(circuit, cl)
+                    tqc = transpile(
+                        sched_circ,
+                        basis_gates=["cz", "rz", "sx", "x"],
+                        optimization_level=1
+                    )
+                    score = self.evaluate_circuit_analytic_score(tqc)
+                    if score > best_score:
+                        best_score = score
+                        best_tqc = tqc
+                        best_meta = {
+                            "category": category,
+                            "strategy": "Commutation_Aware_2D_Dynamic_Scheduler",
+                            "best_subgraph": cl,
+                            "depth": tqc.depth(),
+                            "num_2q_gates": dict(tqc.count_ops()).get("cz", 0),
+                            "ops": dict(tqc.count_ops()),
+                            "analytic_score": score,
+                            "swaps": swaps,
+                            "final_layout": final_layout,
+                            "is_physical_wires": True,
+                            "total_passes_evaluated": pass_count
+                        }
+                except Exception:
+                    continue
+            return best_tqc, best_meta
             
         elif category == "linear":
             subgraphs = self.find_linear_subgraphs(n_q, top_k=min(num_iterations, 5))
@@ -539,42 +598,85 @@ class ContinuousQuantumCompiler:
             return best_tqc, best_meta
             
         else: # non_commuting_dense (QFT)
-            cluster = self.find_star_hub_cluster(n_q, k_ancillas=4)
+            candidate_layouts = []
+            if n_q == 4:
+                star_hubs = []
+                for c in self.graph.nodes():
+                    if self.graph.degree(c) == 3 and c in self.node_props:
+                        nbrs = [n for n in self.graph.neighbors(c) if n in self.node_props]
+                        if len(nbrs) == 3:
+                            ro = self.node_props[c]["readout_error"] + sum(self.node_props[n]["readout_error"] for n in nbrs)
+                            cz = sum(self.edge_errors.get((c, n), self.edge_errors.get((n, c), 0.01)) for n in nbrs)
+                            star_hubs.append((ro + 3.0 * cz, [c] + nbrs))
+                star_hubs.sort(key=lambda x: x[0])
+                for _, s_hub in star_hubs[:3]:
+                    candidate_layouts.append([s_hub[1], s_hub[2], s_hub[3], s_hub[0]])
+                    candidate_layouts.append(s_hub)
+            elif n_q == 6:
+                deg3_nodes = [n for n in self.graph.nodes() if self.graph.degree(n) == 3 and n in self.node_props]
+                cand_trees = []
+                for H in deg3_nodes:
+                    nbrs = [n for n in self.graph.neighbors(H) if n in self.node_props]
+                    if len(nbrs) != 3: 
+                        continue
+                    for i in range(3):
+                        N1 = nbrs[i]
+                        other_nbrs = [nbrs[j] for j in range(3) if j != i]
+                        N2, N3 = other_nbrs[0], other_nbrs[1]
+                        for F1 in self.graph.neighbors(N1):
+                            if F1 in self.node_props and F1 != H and F1 not in other_nbrs:
+                                for F0 in self.graph.neighbors(F1):
+                                    if F0 in self.node_props and F0 != N1 and F0 != H and F0 not in other_nbrs:
+                                        tree_nodes = [F0, F1, N2, N1, N3, H]
+                                        sub = self.graph.subgraph(tree_nodes)
+                                        if sub.number_of_nodes() == 6:
+                                            ro = sum(self.node_props[n]["readout_error"] for n in tree_nodes)
+                                            cz = sum(self.edge_errors.get((u, v), self.edge_errors.get((v, u), 0.01)) for u, v in sub.edges())
+                                            cand_trees.append((ro + 3.0 * cz, tree_nodes))
+                cand_trees.sort(key=lambda x: x[0])
+                for _, nodes in cand_trees[:6]:
+                    candidate_layouts.append(nodes)
+            
+            if not candidate_layouts:
+                cluster = self.find_star_hub_cluster(n_q, k_ancillas=4)
+                candidate_layouts.append(cluster[:n_q])
+
             best_tqc = None
             best_score = -float('inf')
             best_meta = {}
             pass_count = 0
             
-            for seed in [42, 100, 2026]:
-                pass_count += 1
-                try:
-                    tqc = transpile(
-                        circuit,
-                        target=self.target,
-                        basis_gates=["cz", "rz", "sx", "x"],
-                        initial_layout=cluster[:n_q],
-                        optimization_level=3,
-                        seed_transpiler=seed
-                    )
-                    score = self.evaluate_circuit_analytic_score(tqc)
-                    if score > best_score:
-                        best_score = score
-                        best_tqc = tqc
-                        best_meta = {
-                            "category": category,
-                            "strategy": "Star_Hub_Cluster_Guided_SABRE",
-                            "best_subgraph": cluster[:n_q],
-                            "depth": tqc.depth(),
-                            "num_2q_gates": dict(tqc.count_ops()).get("cz", 0),
-                            "ops": dict(tqc.count_ops()),
-                            "analytic_score": score,
-                            "swaps": dict(tqc.count_ops()).get("swap", 0),
-                            "final_layout": cluster[:n_q],
-                            "is_physical_wires": False,
-                            "total_passes_evaluated": pass_count
-                        }
-                except Exception:
-                    continue
+            for lay in candidate_layouts:
+                for seed in [42, 100]:
+                    pass_count += 1
+                    try:
+                        tqc = transpile(
+                            circuit,
+                            target=self.target,
+                            basis_gates=["cz", "rz", "sx", "x"],
+                            initial_layout=lay,
+                            optimization_level=3,
+                            seed_transpiler=seed
+                        )
+                        score = self.evaluate_circuit_analytic_score(tqc)
+                        if score > best_score:
+                            best_score = score
+                            best_tqc = tqc
+                            best_meta = {
+                                "category": category,
+                                "strategy": "Star_Hub_Cluster_Guided_SABRE",
+                                "best_subgraph": lay,
+                                "depth": tqc.depth(),
+                                "num_2q_gates": dict(tqc.count_ops()).get("cz", 0),
+                                "ops": dict(tqc.count_ops()),
+                                "analytic_score": score,
+                                "swaps": dict(tqc.count_ops()).get("swap", 0),
+                                "final_layout": lay,
+                                "is_physical_wires": False,
+                                "total_passes_evaluated": pass_count
+                            }
+                    except Exception:
+                        continue
             return best_tqc, best_meta
 
     def execute_and_mitigate(

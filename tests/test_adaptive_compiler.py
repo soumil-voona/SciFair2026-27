@@ -89,5 +89,26 @@ class TestAdaptiveCompiler(unittest.TestCase):
         self.assertEqual(ops.get("h", 0), 4, "All 4 Hadamard gates must be present")
         self.assertEqual(ops.get("rx", 0), 4, "All 4 RX gates must be present")
 
+    def test_commuting_and_qft_cluster_mining_depth(self):
+        """Verifies that cluster-guided compilation yields connected valid subgraphs and competitive depth."""
+        # 1. Verify commuting cluster mining
+        comm_clusters = self.compiler.find_commuting_clusters(8, top_k=4)
+        self.assertGreater(len(comm_clusters), 0, "Commuting cluster miner must find clusters")
+        for cl in comm_clusters:
+            self.assertEqual(len(cl), 8)
+            sub = self.compiler.graph.subgraph(cl)
+            self.assertTrue(nx.is_connected(sub), f"Cluster {cl} must be connected")
+
+        # 2. Verify QAOA_K4_4Q compiles shallower than 69
+        G = nx.complete_graph(4)
+        qc_qaoa = QuantumCircuit(4)
+        qc_qaoa.h(range(4))
+        for u, v in G.edges():
+            qc_qaoa.rzz(0.5, u, v)
+        for q in range(4):
+            qc_qaoa.rx(0.5, q)
+        tqc_qaoa, meta_qaoa = self.compiler.continuously_optimize_circuit(qc_qaoa, num_iterations=4)
+        self.assertLessEqual(tqc_qaoa.depth(), 68, f"QAOA_K4 depth {tqc_qaoa.depth()} must be <= 68")
+
 if __name__ == '__main__':
     unittest.main()
