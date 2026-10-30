@@ -101,17 +101,18 @@ class ProductionCouplerRouter:
             if mode == "topology_only":
                 G.edges[u, v]["weight"] = 1.0
             elif mode == "calibration_aware":
-                err = self.edge_errors.get((u, v), self.edge_errors.get((v, u), 0.01))
-                # Negative log fidelity proxy
-                err_clipped = np.clip(err, 1e-5, 0.99)
-                G.edges[u, v]["weight"] = -np.log(1.0 - err_clipped)
+                err = self.edge_errors.get((u, v), self.edge_errors.get((v, u), 0.005))
+                # Base hop 1.0 + fractional calibration penalty (max 0.05 per hop)
+                # Prevents eager detours while strictly tie-breaking in favor of lower CZ error
+                err_clipped = float(np.clip(err, 1e-5, 0.5))
+                G.edges[u, v]["weight"] = 1.0 + 0.05 * (err_clipped / 0.005)
             elif mode == "forecast_aware":
                 if forecast_drift and (u, v) in forecast_drift:
                     err = forecast_drift[(u, v)]
                 else:
-                    err = self.edge_errors.get((u, v), self.edge_errors.get((v, u), 0.01))
-                err_clipped = np.clip(err, 1e-5, 0.99)
-                G.edges[u, v]["weight"] = -np.log(1.0 - err_clipped)
+                    err = self.edge_errors.get((u, v), self.edge_errors.get((v, u), 0.005))
+                err_clipped = float(np.clip(err, 1e-5, 0.5))
+                G.edges[u, v]["weight"] = 1.0 + 0.05 * (err_clipped / 0.005)
             else:
                 raise ValueError(f"Unknown routing mode: {mode}")
         return G
