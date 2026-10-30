@@ -1,0 +1,11 @@
+circuit_name,logical_qubits,compiler_arm,physical_qubits,transpiled_depth,num_2q_gates,swaps_inserted,ideal_expectation,measured_expectation,absolute_error,compilation_time_s,shots,evaluation_type
+Bell_2Q,2,IBM_Qiskit_Level_3,"[9, 10]",6,1,0,1.0,0.94716,0.05284,0.40944623947143555,100000,Qiskit_Aer_Simulation
+Bell_2Q,2,Continuous_Calibration_Aware_L1,"[5, 6]",6,1,0,1.0,0.98654,0.013460000000000027,0.08670496940612793,100000,Qiskit_Aer_Simulation
+GHZ_4Q,4,IBM_Qiskit_Level_3,"[12, 11, 10, 9]",12,3,0,1.0,0.85892,0.14107999999999998,0.005249977111816406,100000,Qiskit_Aer_Simulation
+GHZ_4Q,4,Continuous_Calibration_Aware_L1,"[4, 5, 6, 7]",12,3,0,1.0,0.94588,0.054119999999999946,0.09660601615905762,100000,Qiskit_Aer_Simulation
+GHZ_6Q,6,IBM_Qiskit_Level_3,"[27, 17, 7, 6, 5, 4]",18,5,0,1.0,0.82544,0.17456000000000005,0.005200862884521484,100000,Qiskit_Aer_Simulation
+GHZ_6Q,6,Continuous_Calibration_Aware_L1,"[2, 3, 4, 5, 6, 7]",18,5,0,1.0,0.91604,0.08396000000000003,0.10044598579406738,100000,Qiskit_Aer_Simulation
+LinearGraph_4Q,4,IBM_Qiskit_Level_3,"[9, 10, 11, 12]",6,3,0,1.0,0.94368,0.05632000000000004,0.004858255386352539,100000,Qiskit_Aer_Simulation
+LinearGraph_4Q,4,Continuous_Calibration_Aware_L1,"[4, 5, 6, 7]",6,3,0,1.0,0.9699,0.030100000000000016,0.09010481834411621,100000,Qiskit_Aer_Simulation
+EntanglingChain_4Q,4,IBM_Qiskit_Level_3,"[12, 11, 10, 9]",9,3,0,1.0,0.90876,0.09123999999999999,0.005040884017944336,100000,Qiskit_Aer_Simulation
+EntanglingChain_4Q,4,Continuous_Calibration_Aware_L1,"[4, 5, 6, 7]",9,3,0,1.0,0.97066,0.029340000000000033,0.09892392158508301,100000,Qiskit_Aer_Simulation

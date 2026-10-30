@@ -88,5 +88,31 @@ class TestAuditRegressions(unittest.TestCase):
         # On-disk compressed archive hash
         self.assertEqual(gz_sha, "b88c052f4fc4ebfd829800ba6b20a9a8f43e522ebbbc7093f82d9ab1c428855f")
 
+    def test_compiler_independent_validation_integrity(self):
+        """
+        Verifies the integrity, 100% logical equivalence pass rate,
+        and placement equivalence of the independent compiler validation benchmark.
+        """
+        audit_dir = os.path.join(repo_root, "audit", "20261016_independent_compiler_validation")
+        comp_csv = os.path.join(audit_dir, "comprehensive_benchmark_results.csv")
+        phase_a_csv = os.path.join(audit_dir, "phase_a_reproduced_results.csv")
+        
+        self.assertTrue(os.path.exists(comp_csv), "comprehensive_benchmark_results.csv must exist")
+        self.assertTrue(os.path.exists(phase_a_csv), "phase_a_reproduced_results.csv must exist")
+        
+        df_comp = pd.read_csv(comp_csv)
+        self.assertEqual(len(df_comp), 84, "Benchmark must contain 84 evaluated rows (14 circuits x 6 arms)")
+        self.assertTrue(df_comp["logical_equivalence_pass"].all(), "All compiled circuits must pass logical equivalence")
+        
+        # Verify that for linear circuits, IBM Level 3 Matched Layout achieves exact same error as Continuous MultiPass
+        linear_sub = df_comp[df_comp["category"] == "Linear_Nearest_Neighbor"]
+        piv = linear_sub.pivot_table(index="circuit_name", columns="compiler_arm", values="absolute_error")
+        np.testing.assert_allclose(
+            piv["IBM_Qiskit_Level_3_MatchedLayout"].values,
+            piv["Continuous_MultiPass_Subgraph"].values,
+            atol=1e-4,
+            err_msg="IBM L3 Matched Layout must equal Continuous MultiPass on linear circuits"
+        )
+
 if __name__ == '__main__':
     unittest.main()
