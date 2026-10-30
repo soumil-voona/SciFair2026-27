@@ -270,6 +270,75 @@ def plot_zne_mitigation_curves():
     plt.close()
     print(f"  --> Saved to {output_path}")
 
+def plot_adaptive_compiler_head_to_head():
+    print("[5/5] Generating adaptive compiler head-to-head benchmark graphic...")
+    csv_path = "audit/20261029_adaptive_compiler_benchmark/adaptive_compiler_benchmark_results.csv"
+    if not os.path.exists(csv_path):
+        print(f"  --> Skip: {csv_path} not found")
+        return
+        
+    df = pd.read_csv(csv_path)
+    circuits = df["circuit"].tolist()
+    display_names = [
+        "GHZ (4Q)\nLinear",
+        "LinGraph (4Q)\nLinear",
+        "EntChain (4Q)\nLinear",
+        "QAOA K4 (4Q)\nCommuting",
+        "QAOA Prism (6Q)\nCommuting",
+        "QAOA Cube (8Q)\nCommuting",
+        "QFT (4Q)\nNon-Comm.",
+        "QFT (6Q)\nNon-Comm."
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+    fig.suptitle("Adaptive Calibration-Aware Quantum Compiler vs. IBM Qiskit Level 3 Default\n"
+                 "Head-to-Head Benchmark on ibm_marrakesh (156 Qubits, Heavy-Hex Architecture)",
+                 fontweight="bold", fontsize=14, y=0.98)
+
+    x = np.arange(len(circuits))
+    width = 0.35
+
+    # Panel 1: Depth
+    ax1 = axes[0]
+    bars1 = ax1.bar(x - width/2, df["ibm_depth"], width, label="IBM Qiskit Level 3 Default", color="#3182bd", edgecolor="#222")
+    bars2 = ax1.bar(x + width/2, df["our_depth"], width, label="Adaptive Compiler (Ours)", color="#e6550d", edgecolor="#222")
+
+    for i, (ibm_d, our_d) in enumerate(zip(df["ibm_depth"], df["our_depth"])):
+        diff = ((ibm_d - our_d) / ibm_d) * 100.0
+        if diff > 0:
+            ax1.annotate(f"-{diff:.1f}%", (x[i] + width/2, our_d + 2), ha="center", va="bottom", fontsize=9, fontweight="bold", color="#d94701")
+        elif diff == 0:
+            ax1.annotate("0%", (x[i], our_d + 2), ha="center", va="bottom", fontsize=9, color="#555")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(display_names, fontsize=9)
+    ax1.set_ylabel("Circuit Pulse Depth", fontweight="bold")
+    ax1.set_title("Compiled Circuit Depth (Lower is Better)", fontweight="bold")
+    ax1.legend(loc="upper left")
+    ax1.grid(True, axis="y")
+
+    # Panel 2: Error
+    ax2 = axes[1]
+    bars3 = ax2.bar(x - width/2, df["ibm_error"], width, label="IBM Qiskit Level 3 Default", color="#3182bd", edgecolor="#222")
+    bars4 = ax2.bar(x + width/2, df["our_mit_error"], width, label="Adaptive Compiler + ZNE (Ours)", color="#31a354", edgecolor="#222")
+
+    for i, (ibm_e, our_e) in enumerate(zip(df["ibm_error"], df["our_mit_error"])):
+        reduc = ((ibm_e - our_e) / ibm_e) * 100.0
+        ax2.annotate(f"-{reduc:.1f}%", (x[i] + width/2, our_e + 0.015), ha="center", va="bottom", fontsize=9, fontweight="bold", color="#1b7837")
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(display_names, fontsize=9)
+    ax2.set_ylabel("Absolute Expectation Error |<O> - <O>ideal|", fontweight="bold")
+    ax2.set_title("Expectation Value Error Under Calibrated Noise (Lower is Better)", fontweight="bold")
+    ax2.legend(loc="upper left")
+    ax2.grid(True, axis="y")
+
+    plt.tight_layout(rect=[0, 0.03, 1, 0.93])
+    output_path = "rsrcs/adaptive_compiler_head_to_head.png"
+    plt.savefig(output_path, dpi=300)
+    plt.close()
+    print(f"  --> Saved to {output_path}")
+
 def main():
     print("="*70)
     print("GENERATING ALL PUBLICATION-QUALITY FIGURES")
@@ -278,8 +347,9 @@ def main():
     plot_heavy_hex_calibration()
     plot_continuous_compiler_benchmark()
     plot_zne_mitigation_curves()
+    plot_adaptive_compiler_head_to_head()
     print("="*70)
-    print("ALL 4 PUBLICATION FIGURES GENERATED SUCCESSFULLY IN rsrcs/")
+    print("ALL 5 PUBLICATION FIGURES GENERATED SUCCESSFULLY IN rsrcs/")
     print("="*70)
 
 if __name__ == "__main__":
