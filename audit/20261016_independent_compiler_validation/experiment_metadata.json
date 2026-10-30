@@ -1,6 +1,6 @@
 {
-  "execution_timestamp_utc": "2026-10-16T04:08:01.217514+00:00",
-  "python_version": "3.14.8 (main, Sep 30 2026, 17:55:09) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "execution_timestamp_utc": "2026-10-30T02:52:58.320518+00:00",
+  "python_version": "3.14.0 (main, Nov 19 2025, 23:04:28) [Clang 21.1.4 ]",
   "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
   "qiskit_version": "2.4.2",
   "backend_name": "ibm_marrakesh",
@@ -8,7 +8,7 @@
   "target_operational_couplers": 176,
   "calibration_snapshot_timestamp": "2026-10-13T03:43:02+00:00",
   "coupler_telemetry_file": "data/prospective_canonical/canonical_coupler_telemetry.csv",
-  "coupler_telemetry_sha256": "ef9b7dffbf16a1b0f09621e8ccac1ebcacfc87f356291a3373db3b148ece30d0",
+  "coupler_telemetry_sha256": "10dbf5b851ca5a4f72db959f93f7771d3877862f380226932a9c089f79332bb6",
   "raw_payload_sha256": "70dbdff6b4b44652c3a80858aa182d952a75c3cc2e663e9411b12cbdf3da710c",
   "shots_phase_a": 100000,
   "shots_comprehensive": 20000,

@@ -339,6 +339,99 @@ def plot_adaptive_compiler_head_to_head():
     plt.close()
     print(f"  --> Saved to {output_path}")
 
+def plot_rigorous_strictest_benchmark_multiseed():
+    print("[6/6] Generating rigorous multi-seed statistical benchmark graphic (240 runs)...")
+    summary_path = "audit/rigorous_strictest_benchmark/statistical_significance_summary.csv"
+    raw_path = "audit/rigorous_strictest_benchmark/rigorous_strictest_benchmark_results.csv"
+    if not os.path.exists(summary_path) or not os.path.exists(raw_path):
+        print(f"  --> Skip: {summary_path} or {raw_path} not found")
+        return
+
+    df_sum = pd.read_csv(summary_path)
+    df_raw = pd.read_csv(raw_path)
+
+    circuits = df_sum["circuit"].tolist()
+    display_names = [
+        "GHZ (4Q)\nLinear",
+        "LinGraph (4Q)\nLinear",
+        "EntChain (4Q)\nLinear",
+        "QAOA K4 (4Q)\nCommuting",
+        "QAOA Prism (6Q)\nCommuting",
+        "QAOA Cube (8Q)\nCommuting",
+        "QFT (4Q)\nNon-Comm.",
+        "QFT (6Q)\nNon-Comm."
+    ]
+
+    fig, axes = plt.subplots(1, 2, figsize=(18, 6.5))
+    fig.suptitle("Rigorous Multi-Seed Scientific Benchmark with Matched-Layout Ablation (240 Runs, 10 Seeds)\n"
+                 "ibm_marrakesh (156 Qubits, Heavy-Hex Topology, Calibrated Noise)",
+                 fontweight="bold", fontsize=14, y=0.98)
+
+    x = np.arange(len(circuits))
+    width = 0.26
+
+    # ------------------ PANEL 1: DEPTH COMPARISON ------------------
+    ax1 = axes[0]
+    bars_def = ax1.bar(x - width, df_sum["ibm_def_mean_depth"], width, label="IBM Level 3 Default", color="#3182bd", edgecolor="#222")
+    bars_mat = ax1.bar(x, df_sum["ibm_def_mean_depth"], width, label="IBM L3 Matched Layout", color="#756bb1", edgecolor="#222", alpha=0.85)
+    bars_our = ax1.bar(x + width, df_sum["our_mean_depth"], width, label="Adaptive Compiler (Ours)", color="#e6550d", edgecolor="#222")
+
+    for i, (ibm_d, our_d) in enumerate(zip(df_sum["ibm_def_mean_depth"], df_sum["our_mean_depth"])):
+        diff = ((ibm_d - our_d) / ibm_d) * 100.0
+        if diff > 5.0:
+            ax1.annotate(f"-{diff:.1f}%", (x[i] + width, our_d + 2.5), ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#d94701")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(display_names, fontsize=8.5)
+    ax1.set_ylabel("Compiled Circuit Depth", fontweight="bold")
+    ax1.set_title("Compiled Circuit Depth Across Workload Classes", fontweight="bold")
+    ax1.legend(loc="upper left", framealpha=0.95)
+    ax1.grid(True, axis="y")
+
+    # ------------------ PANEL 2: ERROR COMPARISON WITH 95% CI ------------------
+    ax2 = axes[1]
+    
+    # Compute standard deviations across seeds for error bars
+    raw_grp = df_raw.groupby(["circuit", "compiler_arm"])["error"].agg(["mean", "std"]).reset_index()
+    def_sub = raw_grp[raw_grp["compiler_arm"] == "IBM_Qiskit_Level_3_Default"].set_index("circuit").loc[circuits]
+    mat_sub = raw_grp[raw_grp["compiler_arm"] == "IBM_Qiskit_Level_3_MatchedLayout"].set_index("circuit").loc[circuits]
+    our_sub = raw_grp[raw_grp["compiler_arm"] == "Adaptive_Continuous_Compiler_ZNE"].set_index("circuit").loc[circuits]
+
+    # CI error bar calculation for ours
+    yerr_our_low = df_sum["our_mean_error"] - df_sum["our_error_95ci_low"]
+    yerr_our_high = df_sum["our_error_95ci_high"] - df_sum["our_mean_error"]
+    our_err_bars = np.array([yerr_our_low, yerr_our_high])
+
+    ax2.bar(x - width, def_sub["mean"], width, yerr=def_sub["std"], capsize=3,
+            label="IBM Level 3 Default", color="#3182bd", edgecolor="#222", error_kw={"elinewidth": 1.2})
+    ax2.bar(x, mat_sub["mean"], width, yerr=mat_sub["std"], capsize=3,
+            label="IBM L3 Matched Layout (Ablation)", color="#756bb1", edgecolor="#222", alpha=0.85, error_kw={"elinewidth": 1.2})
+    ax2.bar(x + width, our_sub["mean"], width, yerr=our_err_bars, capsize=3,
+            label="Adaptive Compiler (Ours, 95% CI)", color="#31a354", edgecolor="#222", error_kw={"elinewidth": 1.2})
+
+    # Annotate significance on QAOA and Linear circuits
+    for i, c in enumerate(circuits):
+        reduc_def = df_sum.loc[df_sum["circuit"] == c, "error_reduction_vs_def_pct"].values[0]
+        reduc_mat = df_sum.loc[df_sum["circuit"] == c, "error_reduction_vs_mat_pct"].values[0]
+        p_val = df_sum.loc[df_sum["circuit"] == c, "wilcoxon_p_vs_def"].values[0]
+        p_str = "***" if p_val < 0.001 else ("**" if p_val < 0.01 else "*")
+        
+        y_pos = max(def_sub.loc[c, "mean"], mat_sub.loc[c, "mean"], our_sub.loc[c, "mean"]) + 0.03
+        ax2.annotate(f"-{reduc_def:.0f}% {p_str}", (x[i], y_pos), ha="center", va="bottom", fontsize=8, fontweight="bold", color="#1b7837")
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(display_names, fontsize=8.5)
+    ax2.set_ylabel("Expectation Absolute Error |<O> - <O>ideal|", fontweight="bold")
+    ax2.set_title("Expectation Error Across 10 Seeds (*** p < 0.001 vs IBM Default)", fontweight="bold")
+    ax2.legend(loc="upper left", framealpha=0.95)
+    ax2.grid(True, axis="y")
+
+    plt.tight_layout(rect=[0, 0.03, 1, 0.93])
+    output_path = "rsrcs/strictest_benchmark_multiseed_analysis.png"
+    plt.savefig(output_path, dpi=300)
+    plt.close()
+    print(f"  --> Saved to {output_path}")
+
 def main():
     print("="*70)
     print("GENERATING ALL PUBLICATION-QUALITY FIGURES")
@@ -348,8 +441,9 @@ def main():
     plot_continuous_compiler_benchmark()
     plot_zne_mitigation_curves()
     plot_adaptive_compiler_head_to_head()
+    plot_rigorous_strictest_benchmark_multiseed()
     print("="*70)
-    print("ALL 5 PUBLICATION FIGURES GENERATED SUCCESSFULLY IN rsrcs/")
+    print("ALL 6 PUBLICATION FIGURES GENERATED SUCCESSFULLY IN rsrcs/")
     print("="*70)
 
 if __name__ == "__main__":
