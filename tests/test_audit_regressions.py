@@ -114,13 +114,23 @@ class TestAuditRegressions(unittest.TestCase):
             err_msg="IBM L3 Matched Layout must equal Continuous MultiPass on linear circuits"
         )
 
-    def test_protocols_b_c_d_integrity(self):
+    def test_protocols_a_b_c_d_integrity(self):
         """
-        Verifies the empirical integrity of completed Protocols B, C, and D:
+        Verifies the empirical integrity of completed Protocols A, B, C, and D:
+        - Protocol A: Placement vs routing decomposition (Linear >= 90% placement, QAOA >= 15% routing).
         - Protocol D: 100% LOCF win rate on 2Q coupler drift across physical QPUs.
         - Protocol B: Genuine multipartite entanglement witness passed (F > 0.5).
         - Protocol C: Inverse-QFT interference recovery integrity.
         """
+        # Protocol A
+        a_csv = os.path.join(repo_root, "audit", "rigorous_strictest_benchmark", "protocol_a_placement_vs_routing_decomposition.csv")
+        self.assertTrue(os.path.exists(a_csv), "Protocol A decomposition CSV must exist")
+        df_a = pd.read_csv(a_csv)
+        lin_a = df_a[df_a["category"] == "Linear_Nearest_Neighbor"]
+        qaoa_a = df_a[df_a["category"] == "Routing_Forcing_QAOA_3Regular"]
+        self.assertTrue((lin_a["placement_contribution_pct"] >= 90.0).all(), "Linear placement contribution must be >= 90%")
+        self.assertTrue((qaoa_a["routing_contribution_pct"] >= 15.0).all(), "QAOA routing contribution must be >= 15%")
+
         # Protocol D
         d_csv = os.path.join(repo_root, "audit", "protocol_d_coupler_drift", "statistical_coupler_summary.csv")
         self.assertTrue(os.path.exists(d_csv), "Protocol D summary CSV must exist")
