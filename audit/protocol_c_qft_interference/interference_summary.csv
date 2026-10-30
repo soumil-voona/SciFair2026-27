@@ -1,0 +1,3 @@
+circuit,num_qubits,ibm_def_mean_interference_prob,ibm_mat_mean_interference_prob,our_mean_interference_prob,prob_gain_vs_def_pct,prob_gain_vs_mat_pct
+QFT_4Q,4,0.8714600000000001,0.96635,0.9655439140771671,10.796125361711033,-0.08341552468908088
+QFT_6Q,6,0.82301,0.6882999999999999,0.68886157332349,-16.29973228472437,0.08158845321662793
