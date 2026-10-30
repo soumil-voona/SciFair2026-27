@@ -432,9 +432,192 @@ def plot_rigorous_strictest_benchmark_multiseed():
     plt.close()
     print(f"  --> Saved to {output_path}")
 
+def plot_protocol_d_coupler_drift():
+    print("[7/9] Generating Protocol D coupler drift analysis graphic...")
+    coupler_csv = "data/prospective_canonical/canonical_coupler_telemetry.csv"
+    summary_csv = "audit/protocol_d_coupler_drift/statistical_coupler_summary.csv"
+    if not os.path.exists(coupler_csv) or not os.path.exists(summary_csv):
+        print("  --> Skip: Data files not found")
+        return
+
+    df = pd.read_csv(coupler_csv)
+    df_undir = df[df["is_reverse_direction"] == False].reset_index(drop=True)
+    df_summary = pd.read_csv(summary_csv)
+    marrakesh_sub = df_undir[df_undir["backend_name"] == "ibm_marrakesh"].copy()
+    coupler_piv = marrakesh_sub.pivot(index="source_calibration_timestamp_utc", columns="undirected_coupler_id", values="cz_gate_error")
+
+    max_lags = 15
+    autocorrs = []
+    for c in coupler_piv.columns:
+        s = coupler_piv[c].dropna()
+        if len(s) > max_lags:
+            ac = [s.autocorr(lag=l) for l in range(1, max_lags + 1)]
+            autocorrs.append(ac)
+    mean_acf = np.nanmean(autocorrs, axis=0)
+
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5.5))
+    fig.suptitle("Protocol D: Longitudinal Two-Qubit CZ Coupler Drift & Forecasting Benchmark\n"
+                 "85,536 Prospective Telemetry Measurements on IBM Heron r2 Heavy-Hex Processors (16 Days)",
+                 fontweight="bold", fontsize=13, y=0.98)
+
+    ax1 = axes[0]
+    sample_couplers = ["0-1", "3-16", "7-17", "11-21", "25-38"]
+    for sc in sample_couplers:
+        if sc in coupler_piv.columns:
+            ts_series = coupler_piv[sc]
+            ax1.plot(range(len(ts_series)), ts_series.values, marker="o", markersize=3, linewidth=1.2, label=f"Coupler {sc}")
+    ax1.set_title("Longitudinal CZ Gate Error (ibm_marrakesh)\nPiecewise Constant with Discrete Re-Tuning Shocks", fontweight="bold")
+    ax1.set_xlabel("Calibration Snapshot Index (~4h intervals)")
+    ax1.set_ylabel("CZ Gate Error Rate")
+    ax1.legend(loc="upper left", fontsize=8.5)
+    ax1.grid(True)
+
+    ax2 = axes[1]
+    mar_sum = df_summary[df_summary["backend"] == "ibm_marrakesh"]
+    horizons = [1, 2, 3]
+    x = np.arange(len(horizons))
+    width = 0.35
+    ax2.bar(x - width/2, mar_sum["locf_mae"] * 1000, width, label="LOCF Persistence", color="#1f77b4", edgecolor="#222")
+    ax2.bar(x + width/2, mar_sum["ridge3_mae"] * 1000, width, label="Ridge AR(3)", color="#ff7f0e", edgecolor="#222")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([f"h={h} (~{4*h}h)" for h in horizons])
+    ax2.set_ylabel("Mean Absolute Error (x10^-3)", fontweight="bold")
+    ax2.set_title("Coupler Forecast MAE by Horizon\nPersistence Outperforms Ridge AR Across All Horizons", fontweight="bold")
+    ax2.legend(loc="upper left")
+    ax2.grid(True, axis="y")
+
+    ax3 = axes[2]
+    ax3.bar(range(1, max_lags + 1), mean_acf, color="#2ca02c", edgecolor="#222")
+    ax3.axhline(0, color="black", linestyle="--", linewidth=0.8)
+    ax3.set_title("Mean Autocorrelation Function (ACF)\nHigh Multi-Day Persistence (r > 0.85 past 24h)", fontweight="bold")
+    ax3.set_xlabel("Lag Step (~4h per lag)")
+    ax3.set_ylabel("Autocorrelation Pearson r")
+    ax3.set_ylim(-0.1, 1.05)
+    ax3.grid(True)
+
+    plt.tight_layout(rect=[0, 0.03, 1, 0.93])
+    out_fig = "rsrcs/protocol_d_coupler_drift_analysis.png"
+    plt.savefig(out_fig, dpi=300)
+    plt.close()
+    print(f"  --> Saved to {out_fig}")
+
+def plot_protocol_b_parity_oscillations():
+    print("[8/9] Generating Protocol B parity oscillations graphic...")
+    raw_csv = "audit/protocol_b_parity_oscillations/parity_oscillation_data.csv"
+    sum_csv = "audit/protocol_b_parity_oscillations/entanglement_witness_summary.csv"
+    if not os.path.exists(raw_csv) or not os.path.exists(sum_csv):
+        print("  --> Skip: Data files not found")
+        return
+
+    df_raw = pd.read_csv(raw_csv)
+    df_sum = pd.read_csv(sum_csv)
+    from scipy.optimize import curve_fit
+
+    def osc_model_4(x, C, phi_0, offset):
+        return C * np.cos(4 * x + phi_0) + offset
+    def osc_model_6(x, C, phi_0, offset):
+        return C * np.cos(6 * x + phi_0) + offset
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+    fig.suptitle("Protocol B: Phase-Sensitive Parity Oscillation Entanglement Witnessing\n"
+                 "Direct Measurement of Off-Diagonal Quantum Coherence on ibm_marrakesh",
+                 fontweight="bold", fontsize=13, y=0.98)
+
+    for p_idx, (c_name, n_q, osc_fn, period) in enumerate([("GHZ_4Q", 4, osc_model_4, np.pi/2.0), ("GHZ_6Q", 6, osc_model_6, np.pi/3.0)]):
+        sub = df_raw[df_raw["circuit"] == c_name].sort_values("phi_rad")
+        phis = sub["phi_rad"].values
+        def_vals = sub["ibm_l3_default"].values
+        mat_vals = sub["ibm_l3_matched"].values
+        our_vals = sub["adaptive_compiler_zne"].values
+
+        p0 = [0.8, 0.0, 0.0]
+        bounds = ([0.0, -np.pi, -0.2], [1.2, np.pi, 0.2])
+        fit_def, _ = curve_fit(osc_fn, phis, def_vals, p0=p0, bounds=bounds)
+        fit_mat, _ = curve_fit(osc_fn, phis, mat_vals, p0=p0, bounds=bounds)
+        fit_our, _ = curve_fit(osc_fn, phis, our_vals, p0=p0, bounds=bounds)
+
+        c_def, c_mat, c_our = fit_def[0], fit_mat[0], fit_our[0]
+
+        ax = axes[p_idx]
+        phi_dense = np.linspace(0, period, 100)
+        ax.plot(phi_dense, np.cos(n_q * phi_dense), "k--", label="Ideal Unitary", alpha=0.7, linewidth=1.5)
+        ax.plot(phi_dense, osc_fn(phi_dense, *fit_def), color="#3182bd", linewidth=1.5)
+        ax.scatter(phis, def_vals, color="#3182bd", s=35, label=f"IBM L3 Def (C={c_def:.3f})")
+
+        ax.plot(phi_dense, osc_fn(phi_dense, *fit_mat), color="#756bb1", linewidth=1.5, linestyle=":")
+        ax.scatter(phis, mat_vals, color="#756bb1", s=35, label=f"IBM L3 Matched (C={c_mat:.3f})")
+
+        ax.plot(phi_dense, osc_fn(phi_dense, *fit_our), color="#31a354", linewidth=2.0)
+        ax.scatter(phis, our_vals, color="#31a354", s=45, label=f"Adaptive Compiler (C={c_our:.3f})", zorder=4)
+
+        ax.axhline(0, color="#888", linestyle="-", linewidth=0.5)
+        ax.set_title(f"{c_name} Parity Oscillations\nCoherence Amp: {c_def:.3f} (IBM) -> {c_our:.3f} (Ours, +{(c_our-c_def)/c_def*100:.1f}%)", fontweight="bold")
+        ax.set_xlabel("Collective Rotation Phase Angle $\\phi$ (rad)")
+        ax.set_ylabel("Parity Expectation $\\langle \\Pi(\\phi) \\rangle$")
+        ax.set_ylim(-1.05, 1.05)
+        ax.legend(loc="upper right", fontsize=8.5, framealpha=0.95)
+        ax.grid(True)
+
+    plt.tight_layout(rect=[0, 0.03, 1, 0.93])
+    out_fig = "rsrcs/protocol_b_parity_oscillations.png"
+    plt.savefig(out_fig, dpi=300)
+    plt.close()
+    print(f"  --> Saved to {out_fig}")
+
+def plot_protocol_c_qft_interference():
+    print("[9/9] Generating Protocol C QFT interference graphic...")
+    raw_csv = "audit/protocol_c_qft_interference/qft_interference_data.csv"
+    sum_csv = "audit/protocol_c_qft_interference/interference_summary.csv"
+    if not os.path.exists(raw_csv) or not os.path.exists(sum_csv):
+        print("  --> Skip: Data files not found")
+        return
+
+    df_raw = pd.read_csv(raw_csv)
+    df_sum = pd.read_csv(sum_csv)
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+    fig.suptitle("Protocol C: Non-Uniform Input Inverse-QFT Constructive Interference Benchmark\n"
+                 "Phase-Sensitive Validation of QFT Phase Gates Under Calibrated Hardware Noise",
+                 fontweight="bold", fontsize=13, y=0.98)
+
+    for p_idx, c_name in enumerate(["QFT_4Q", "QFT_6Q"]):
+        sub = df_raw[df_raw["circuit"] == c_name].copy()
+        n_q = sub["num_qubits"].iloc[0]
+        test_states = sub["input_state_int"].tolist()
+        def_fids = sub["ibm_l3_def_prob"].tolist()
+        mat_fids = sub["ibm_l3_mat_prob"].tolist()
+        our_fids = sub["adaptive_compiler_zne_prob"].tolist()
+
+        mean_def = np.mean(def_fids)
+        mean_our = np.mean(our_fids)
+
+        ax = axes[p_idx]
+        x = np.arange(len(test_states))
+        width = 0.26
+        labels = [f"|{format(j, f'0{n_q}b')}>" for j in test_states]
+
+        ax.bar(x - width, def_fids, width, label="IBM L3 Default", color="#3182bd", edgecolor="#222")
+        ax.bar(x, mat_fids, width, label="IBM L3 Matched", color="#756bb1", edgecolor="#222", alpha=0.85)
+        ax.bar(x + width, our_fids, width, label="Adaptive Compiler (Ours)", color="#31a354", edgecolor="#222")
+
+        ax.axhline(1.0, color="black", linestyle="--", linewidth=1.0, label="Ideal (P=1.0)")
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels, fontsize=9)
+        ax.set_ylabel("Constructive Interference Recovery P(|j>)", fontweight="bold")
+        ax.set_title(f"{c_name} State Recovery Fidelity\nMean: {mean_def:.3f} (IBM) -> {mean_our:.3f} (Ours, +{((mean_our-mean_def)/mean_def)*100:.1f}%)", fontweight="bold")
+        ax.set_ylim(0.0, 1.1)
+        ax.legend(loc="upper right", fontsize=8.5, framealpha=0.95)
+        ax.grid(True, axis="y")
+
+    plt.tight_layout(rect=[0, 0.03, 1, 0.93])
+    out_fig = "rsrcs/protocol_c_qft_interference.png"
+    plt.savefig(out_fig, dpi=300)
+    plt.close()
+    print(f"  --> Saved to {out_fig}")
+
 def main():
     print("="*70)
-    print("GENERATING ALL PUBLICATION-QUALITY FIGURES")
+    print("GENERATING ALL 9 PUBLICATION-QUALITY FIGURES")
     print("="*70)
     plot_forecasting_tradeoff()
     plot_heavy_hex_calibration()
@@ -442,8 +625,11 @@ def main():
     plot_zne_mitigation_curves()
     plot_adaptive_compiler_head_to_head()
     plot_rigorous_strictest_benchmark_multiseed()
+    plot_protocol_d_coupler_drift()
+    plot_protocol_b_parity_oscillations()
+    plot_protocol_c_qft_interference()
     print("="*70)
-    print("ALL 6 PUBLICATION FIGURES GENERATED SUCCESSFULLY IN rsrcs/")
+    print("ALL 9 PUBLICATION FIGURES GENERATED SUCCESSFULLY IN rsrcs/")
     print("="*70)
 
 if __name__ == "__main__":

@@ -145,6 +145,56 @@ print('Forecasting persistence dominance certified.')
 Executes the automated regression and audit test suite:
 
 ```bash
-python3 -m unittest tests/test_scientific_governance.py
+python3 -m unittest discover tests
 ```
-*(All tests must PASS).*
+*(All 20 tests must PASS).*
+
+---
+
+### Command 5: Reproduce the 240-Run Multi-Seed Benchmark with Matched-Layout Ablation
+Runs the 240-run multi-seed benchmark comparing IBM Level 3 Default vs IBM Level 3 Matched Layout vs Adaptive Continuous Compiler (+ZNE) across 10 random seeds on `ibm_marrakesh`:
+
+```bash
+python3 analysis/run_rigorous_strictest_benchmark.py
+```
+*(Outputs raw runs to `audit/rigorous_strictest_benchmark/rigorous_strictest_benchmark_results.csv` and summary with Wilcoxon tests to `statistical_significance_summary.csv`).*
+
+---
+
+### Command 6: Reproduce Protocol D Longitudinal 2Q Coupler Drift Audit
+Evaluates 85,536 prospective coupler telemetry measurements across 16 days (Oct 13–29, 2026) across 3 QPUs:
+
+```bash
+python3 analysis/evaluate_protocol_d_coupler_drift.py
+```
+*(Evaluates out-of-sample chronological forecasting across horizons $h \in \{1, 2, 3\}$, outputs metrics to `audit/protocol_d_coupler_drift/`, and generates Figure 7 `rsrcs/protocol_d_coupler_drift_analysis.png`).*
+
+---
+
+### Command 7: Reproduce Protocol B Parity Oscillation GME Entanglement Witness
+Evaluates phase-sensitive parity oscillations across 13 collective rotation angles on `ibm_marrakesh`:
+
+```bash
+python3 analysis/run_protocol_b_parity_oscillations.py
+```
+*(Extracts off-diagonal quantum coherence $C_n = 2|\rho_{0^n, 1^n}|$, evaluates Sackett-Monz witness $F_{\text{GHZ}} > 0.5$, and generates Figure 8 `rsrcs/protocol_b_parity_oscillations.png`).*
+
+---
+
+### Command 8: Reproduce Protocol C Non-Uniform Inverse-QFT Interference Verification
+Evaluates orthogonal computational basis states $|j\rangle$ through $\text{QFT}_n^\dagger \text{QFT}_n$ under calibrated noise:
+
+```bash
+python3 analysis/run_protocol_c_qft_interference.py
+```
+*(Measures constructive interference recovery probabilities, outputs summary to `audit/protocol_c_qft_interference/`, and generates Figure 9 `rsrcs/protocol_c_qft_interference.png`).*
+
+---
+
+### Command 9: Generate the Complete 9-Figure Publication Gallery
+Re-generates high-resolution publication figures in `rsrcs/`:
+
+```bash
+python3 analysis/generate_publication_graphics.py
+```
+*(Outputs all figures to `rsrcs/` at 300 DPI).*

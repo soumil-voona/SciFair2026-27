@@ -38,13 +38,13 @@ This document prepares the student researcher to defend every claim, number, and
 
 ---
 
-### Q5: "If placement drove the linear results, what proves your compiler's algorithmic advantage on complex circuits?"
+### Q5: "If placement selection accounted for the linear results, what demonstrates your compiler's algorithmic advantage on complex circuits?"
 > **Defensible Response:**  
-> "Our advantage is proven on **commuting QAOA graphs and non-commuting QFT circuits**, where routing and SWAP insertions are strictly required:  
+> "Our advantage is demonstrated on **commuting QAOA graphs and non-commuting QFT circuits**, where routing and SWAP insertions are strictly required:  
 > 1. **QAOA K4 (Complete Graph):** Even when IBM Level 3 is placed on our exact physical qubits, our compiler achieves **30.3% lower expectation error** ($0.2110$ vs $0.3028$, $p = 0.0019$).  
 > 2. **QAOA Prism (6Q, 3-Regular):** Our compiler compiles a circuit that is **26.8% shallower** (depth 65 vs 88.8) and achieves **17.9% lower error** ($0.2666$ vs $0.3246$, $p = 0.0244$) than IBM Matched.  
 > 3. **QAOA Cube (8Q, 3-Regular):** Our compiler is **28.3% shallower** (depth 81 vs 112.9) and achieves **14.0% lower error** ($0.4024$ vs $0.4677$, $p < 0.001$) than IBM Matched.  
-> This proves that our **2D Dynamic Commutation Scheduler**—which exploits the algebraic commutation of $R_{ZZ}(\gamma)$ terms to route adjacent pairs dynamically rather than serializing through an arbitrary static DAG—provides a decisive algorithmic advantage that cannot be replicated by placement alone."
+> This empirically demonstrates that our **2D Dynamic Commutation Scheduler**—which exploits the algebraic commutation of $R_{ZZ}(\gamma)$ terms to route adjacent pairs dynamically rather than serializing through an arbitrary static DAG—provides a decisive algorithmic advantage that cannot be replicated by placement alone."
 
 ---
 
@@ -59,7 +59,7 @@ This document prepares the student researcher to defend every claim, number, and
 
 ### Q7: "Can machine learning predict two-qubit CZ coupler error drift to enable proactive routing?"
 > **Defensible Response:**  
-> "No, and in Protocol D we proved empirically why speculative ML forecasting of CZ coupler errors is counterproductive.  
+> "No, and in Protocol D we demonstrated empirically why speculative ML forecasting of CZ coupler errors is counterproductive.  
 > We evaluated **85,536 authentic prospective coupler records collected over 16 days** across three QPUs. Unlike single-qubit readout error, two-qubit CZ gate error is **piecewise-constant**—it remains essentially fixed between IBM's automated calibration cycles (~4 hours apart) and changes via discrete step jumps when the QPU recalibrates.  
 > Because the physics is piecewise-constant, Persistence (LOCF) outperformed Ridge autoregression in **100% of evaluated physical scenarios** across both MAE and RMSE. Autoregressive models lagged behind the step jumps and added forecast variance.  
 > The practical takeaway for compiler architecture is clear: **do not run complex ML time-series forecasting models on coupler errors; instead, implement low-latency calibration snapshot ingestion to re-target compilation whenever a QPU recalibrates.**"

@@ -242,11 +242,14 @@ class TestScientificGovernance(unittest.TestCase):
         compiled = [re.compile(p, re.IGNORECASE) for p in banned_phrases]
 
         doc_files = [
+            "README.md",
             "JUDGE_REPORT.md",
             "METHODS_LIMITATIONS.md",
             "REPRODUCTION.md",
             "lab_notebook.md",
             "SCIENTIFIC_STATUS.md",
+            "POSTER_LAYOUT_ISEF.md",
+            "JUDGE_DEFENSE_FAQ.md",
             "analysis/README.md",
             "analysis/benchmark_protocols.md"
         ]
